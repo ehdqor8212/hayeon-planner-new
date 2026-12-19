@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>하연이의 하루 조각 ✨</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#F4978E">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -97,19 +97,30 @@ h1{margin:2px 0 0;font-size:28px;line-height:1.15;letter-spacing:-.02em}
 .btn.red{background:var(--redbg);color:var(--red)}
 
 /* ---- 목록 ---- */
+.stbar{display:flex;align-items:center;gap:4px;padding:2px 2px 0}
+.stbar button{border:0;background:transparent;border-radius:9px;padding:6px 12px;font-size:13px;color:var(--sub);min-height:34px}
+.stbar button.on{background:var(--sel);color:var(--deep);font-weight:700}
+.stbar .clr{margin-left:auto;font-size:12px;padding:6px 8px}
+.stbar .clr:hover{color:var(--red)}
+html.mini .stbar{display:none}
+.dchk{display:flex;gap:8px;align-items:flex-start;text-align:left;background:var(--redbg);border-radius:12px;padding:10px 12px;margin:-6px 0 16px;font-size:14px;color:var(--red);font-weight:600;cursor:pointer}
+.dchk input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--red);flex:none}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
 .grp{display:flex;flex-direction:column}
 .gh{display:flex;align-items:center;gap:8px;padding:12px 4px 8px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}
 .gh small{font-weight:400;color:var(--sub);font-size:12px}
 .gh.red{color:var(--red)}
 .gh button{margin-left:auto;border:0;background:transparent;color:var(--sub);font-size:12px;min-height:32px}
-.row{display:grid;grid-template-columns:18px 26px auto minmax(0,1fr) 52px 150px;align-items:center;gap:10px;padding:0 8px 0 2px;min-height:52px;border-bottom:1px solid var(--line);cursor:pointer;position:relative;background:var(--rowbg,transparent);color:var(--rowtx,inherit)}
+.row{display:grid;grid-template-columns:24px 26px auto minmax(0,1fr) 52px 150px;align-items:center;gap:10px;padding:0 8px 0 2px;min-height:52px;border-bottom:1px solid var(--line);cursor:pointer;position:relative;background:var(--rowbg,transparent);color:var(--rowtx,inherit)}
 .row:hover{filter:brightness(.985)}
 .row.over{--rowbg:var(--redbg)}
 .row.cur{box-shadow:inset 0 0 0 2px var(--acc);border-radius:10px}
 .row.done .tt{text-decoration:line-through;opacity:.6}
 .row.dragging{opacity:.55;box-shadow:0 6px 18px rgba(0,0,0,.12);background:var(--card);z-index:2}
-.grip{display:flex;align-items:center;justify-content:center;height:40px;color:#C9BFB6;cursor:grab;touch-action:none;font-size:13px;letter-spacing:-2px;user-select:none}
-.grip:hover{color:var(--sub)}
+.grip{display:flex;align-items:center;justify-content:center;height:44px;width:28px;margin-left:-4px;color:#A89C92;cursor:grab;touch-action:none;font-size:16px;font-weight:700;letter-spacing:-3px;user-select:none;border-radius:8px}
+.grip:hover{color:var(--text);background:rgba(0,0,0,.05)}
+.row.dragging .grip{cursor:grabbing}
+body.isdrag,body.isdrag *{cursor:grabbing!important;user-select:none}
 .ck{width:22px;height:22px;border-radius:7px;border:1.5px solid #CDBFB3;background:var(--card);display:flex;align-items:center;justify-content:center;padding:0;color:#fff}
 .row.over .ck{border-color:var(--red)}
 .row.done .ck{background:var(--done);border-color:var(--done)}
@@ -225,8 +236,8 @@ html.m .chips{display:flex}
 html.m .add{background:var(--card)}
 html.m #list{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:2px 10px 6px;overflow:hidden}
 html.m #list:has(.set){background:transparent;border:0;padding:0}
-html.m .row{grid-template-columns:16px 26px minmax(0,1fr) auto;grid-template-areas:"g c t m" "g c s s";row-gap:3px;column-gap:8px;padding:10px 4px 10px 0;min-height:60px}
-html.m .row .grip{grid-area:g;height:100%}html.m .row .ck{grid-area:c}html.m .row .tl{grid-area:t;gap:6px;flex-wrap:wrap}html.m .row .cmw{grid-area:m;display:block}
+html.m .row{grid-template-columns:22px 26px minmax(0,1fr) auto;grid-template-areas:"g c t m" "g c s s";row-gap:3px;column-gap:8px;padding:10px 4px 10px 0;min-height:60px}
+html.m .row .grip{grid-area:g;height:100%;min-height:44px;width:26px}html.m .row .ck{grid-area:c}html.m .row .tl{grid-area:t;gap:6px;flex-wrap:wrap}html.m .row .cmw{grid-area:m;display:block}
 html.m .row .tl .tt{white-space:normal}
 html.m .row .mchip{display:inline}
 html.m .row .sub{grid-area:s;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -342,6 +353,7 @@ html.m:not(.mini) .detail.open~.toast,html.m .detail.open+.toast{bottom:150px}
           <label class="sr" for="addM">분</label><input id="addM" data-tp="m" inputmode="numeric" maxlength="2" placeholder="0"><span>분</span></div>
       </div>
     </form>
+    <div class="stbar" id="stbar" role="group" aria-label="완료 여부로 보기"></div>
     <div id="list"></div>
   </main>
 
@@ -431,7 +443,7 @@ const D = { todos: [], raw: new Map(), cats: DEFAULT_CATEGORIES, comments: [], s
 try { const c = JSON.parse(localStorage.getItem('hayeonB_theme')); if (c) D.bset = c; } catch (e) {}
 const STARTED = Date.now() - 30000;
 let me = '', myEmail = '', user = null, db = null, ready = { todos: false, meta: false, comments: false };
-let view = 'today', catF = null, rS = null, rE = null, rFresh = false, cur = null, query = '', showDone = false, calMonth = today().slice(0, 7), infoOpen = false, editC = null, nTab = 'all';
+let statusF = 'all', view = 'today', catF = null, rS = null, rE = null, rFresh = false, cur = null, query = '', showDone = false, calMonth = today().slice(0, 7), infoOpen = false, editC = null, nTab = 'all';
 const VIEW_HASH = (location.hash || '').toLowerCase();
 const IS_PIP = VIEW_HASH === '#mini-pip';
 let mini = VIEW_HASH === '#mini' || IS_PIP;
@@ -474,7 +486,7 @@ function applyTheme() {
   r.setProperty('--bgimg', t.bg); r.setProperty('--acc', t.acc); r.setProperty('--on', t.on); r.setProperty('--deep', t.deep);
   r.setProperty('--sel', mix(t.acc, '#ffffff', .8));
   document.documentElement.style.background = t.base;
-  document.querySelector('meta[name=theme-color]').content = t.acc;
+  document.querySelector('meta[name=theme-color]').content = '#FFFFFF'; // 휴대폰 아래 바를 아래 탭과 같은 흰색으로
 }
 function avHTML(name, size) {
   const p = (D.profiles || {})[name] || DEF_PROFILES[name] || {};
@@ -503,8 +515,10 @@ const MINI_G = ['a', 'b'];
 function visible() {
   let L = D.todos.filter(inCat);
   if (query) L = L.filter(t => t.text.includes(query));
+  if (!mini && statusF === 'active') L = L.filter(t => !t.completed);
+  if (!mini && statusF === 'done') L = L.filter(t => t.completed);
   if (mini) return L.filter(t => MINI_G.includes(groupOf(t)));
-  if (view === 'today') L = L.filter(t => ['a', 'b', 'f'].includes(groupOf(t)));
+  if (view === 'today') L = L.filter(t => ['a', 'b', 'f'].includes(groupOf(t)) || (statusF === 'done' && t.completed && t.doneAt === today()));
   else if (view === 'week') L = L.filter(t => ['a', 'b', 'c', 'd'].includes(groupOf(t)));
   else if (view === 'range') { const a = rS, b = rE || rS; L = L.filter(t => t.dueDate && t.dueDate >= a && t.dueDate <= b); }
   return L;
@@ -561,6 +575,20 @@ function deleteTodo(t) {
     if (!D.todos.some(x => x.id === t.id)) { D.todos.push({ ...t }); D.todos.sort((a, b) => a.order - b.order); }
     cs.forEach(c => { if (!D.comments.some(x => x.id === c.id)) D.comments.push(c); });
     commit(b => { b.set(todoRef(t.id), { ...raw, ...stamp() }); cs.forEach(c => b.set(cmRef(c.id), { todoId: c.todoId, text: c.text, by: c.rawBy || c.by, email: c.email, clientAt: c.at || Date.now(), createdAt: new Date(c.at || Date.now()) })); });
+    render();
+  });
+}
+function clearDone(L) {
+  const ids = new Set(L.map(t => t.id));
+  const raws = L.map(t => ({ t: { ...t }, raw: { ...(D.raw.get(t.id) || {}) } })), cs = D.comments.filter(c => ids.has(c.todoId)).map(c => ({ ...c }));
+  if (cur && ids.has(cur)) { closeTodo(); cur = null; }
+  D.todos = D.todos.filter(t => !ids.has(t.id)); D.comments = D.comments.filter(c => !ids.has(c.todoId));
+  commit(b => { L.forEach(t => b.delete(todoRef(t.id))); cs.forEach(c => b.delete(cmRef(c.id))); });
+  render();
+  toast(`완료 항목 ${L.length}개를 지웠어요`, '되돌리기', () => {
+    raws.forEach(({ t }) => { if (!D.todos.some(x => x.id === t.id)) D.todos.push(t); }); D.todos.sort((a, b) => a.order - b.order);
+    cs.forEach(c => { if (!D.comments.some(x => x.id === c.id)) D.comments.push(c); });
+    commit(b => { raws.forEach(({ t, raw }) => b.set(todoRef(t.id), { ...raw, ...stamp() })); cs.forEach(c => b.set(cmRef(c.id), { todoId: c.todoId, text: c.text, by: c.rawBy || c.by, email: c.email, clientAt: c.at || Date.now(), createdAt: new Date(c.at || Date.now()) })); });
     render();
   });
 }
@@ -718,7 +746,7 @@ function renderList() {
     for (const g of ['a', 'b', 'c', 'd', 'e', 'f', 'z']) {
       const arr = (byG[g] || []).sort(sortIn(g));
       if (!arr.length) continue;
-      if (g === 'z' && !showDone) { html += `<button type="button" class="more" data-showdone="1">› 지난 완료 ${arr.length}개 보기</button>`; continue; }
+      if (g === 'z' && !showDone && statusF !== 'done') { html += `<button type="button" class="more" data-showdone="1">› 지난 완료 ${arr.length}개 보기</button>`; continue; }
       const sub = g === 'b' ? md(today()) + ' · ' : g === 'c' ? md(addDays(today(), 1)) + ' · ' : '';
       html += `<div class="grp" data-g="${g}"><div class="gh ${g === 'a' ? 'red' : ''}">${GROUPS[g]} <small>${sub}${arr.length}</small>${g === 'z' ? '<button type="button" data-showdone="0">접기</button>' : ''}</div>${arr.map(t => rowHTML(t, g)).join('')}</div>`;
     }
@@ -730,7 +758,9 @@ function renderHead() {
   const titles = { today: '오늘', week: '이번 주', all: '전체', range: '달력', settings: '설정' };
   $('title').textContent = mini ? '오늘' : (titles[view] || '오늘') + (catF && !set ? ' · ' + catOf(catF).name : '');
   $('dateTop').textContent = set ? '' : md(d);
-  $('sumBox').hidden = set; $('addForm').hidden = set; $('chips').hidden = set;
+  $('sumBox').hidden = set; $('addForm').hidden = set; $('chips').hidden = set; $('stbar').hidden = set;
+  const doneAll = D.todos.filter(t => t.completed).length;
+  $('stbar').innerHTML = [['all', '전체'], ['active', '진행 중'], ['done', '완료']].map(([k, l]) => `<button type="button" data-st="${k}" class="${statusF === k ? 'on' : ''}" aria-pressed="${statusF === k}">${l}</button>`).join('') + `<button type="button" class="clr" data-clrdone="1" ${doneAll ? '' : 'disabled'}>완료 항목 지우기${doneAll ? ` (${doneAll})` : ''}</button>`;
   $('mcal').style.display = view === 'range' && !set ? 'block' : 'none';
   if (set) return;
   const base = D.todos.filter(inCat), todayAll = base.filter(t => t.dueDate === d), over = base.filter(isOver);
@@ -885,14 +915,17 @@ function toast(msg, label, fn) {
 }
 $('toastAct').onclick = () => { const f = toastFn; $('toast').classList.remove('on'); f && f(); };
 let dlgFns = [];
-function ask(title, text, buttons) {
+function ask(title, text, buttons, check) {
   $('dlgT').textContent = title; $('dlgP').textContent = text;
+  const old = document.querySelector('.dchk'); if (old) old.remove();
+  if (check) $('dlgP').insertAdjacentHTML('afterend', `<label class="dchk"><input type="checkbox" id="dlgChk">${esc(check)}</label>`);
   dlgFns = buttons.map(b => b.fn);
   $('dlgR').innerHTML = buttons.map((b, i) => `<button type="button" class="btn ${b.style || ''}" data-dlg="${i}" ${b.style === 'danger' ? 'style="background:var(--red);color:#fff"' : ''}>${esc(b.label)}</button>`).join('');
+  if (check) { const d = $('dlgR').querySelector('[style*="--red"]') || $('dlgR').lastElementChild; d.disabled = true; $('dlgChk').onchange = e => d.disabled = !e.target.checked; }
   $('mask').classList.add('on'); $('dlgR').querySelector('button').focus();
 }
 const closeAsk = () => { $('mask').classList.remove('on'); dlgFns = []; };
-$('mask').onclick = e => { if (e.target.id === 'mask') closeAsk(); const b = e.target.closest('[data-dlg]'); if (b) { const f = dlgFns[+b.dataset.dlg]; closeAsk(); f && f(); } };
+$('mask').onclick = e => { if (e.target.id === 'mask') closeAsk(); const b = e.target.closest('[data-dlg]'); if (b && !b.disabled) { const f = dlgFns[+b.dataset.dlg]; closeAsk(); f && f(); } };
 
 /* ================= 상세 열고 닫기 ================= */
 function openTodo(id) {
@@ -925,6 +958,15 @@ document.addEventListener('click', e => {
     if (t) { if (view === 'settings') view = 'today'; if (!mini && !visible().includes(t)) { view = 'all'; catF = null; } if (t.completed && !doneToday(t)) showDone = true; openTodo(t.id); setTimeout(() => document.querySelector(`.row[data-id="${t.id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); }
     return;
   }
+  if (ds.st) { statusF = ds.st; renderHead(); renderList(); return; }
+  if (ds.clrdone) {
+    const L = D.todos.filter(t => t.completed);
+    if (!L.length) return;
+    const nc = D.comments.filter(c => L.some(t => t.id === c.todoId)).length;
+    ask('완료 항목을 지울까요?', `끝낸 할 일 ${L.length}개${nc ? `와 댓글 ${nc}개` : ''}를 지워요.\n바로 뜨는 '되돌리기'로 살릴 수 있어요.`,
+      [{ label: '취소', style: 'ghost' }, { label: '지우기', style: 'danger', fn: () => clearDone(L) }], '가족 모두의 화면에서 지워져요. 정말 지우시겠습니까?');
+    return;
+  }
   if (ds.pip) { openFloatingMini(); return; }
   if (ds.mini) { setMini(true); return; }
   if (ds.full) { setMini(false); return; }
@@ -951,7 +993,7 @@ document.addEventListener('click', e => {
     if (done) toast(`'${t.text}' 끝! 🎉`, '되돌리기', () => saveTodo(t, { completed: false, doneAt: '' }));
     return;
   }
-  if (ds.view) { view = ds.view; showDone = false; if (view === 'range') { rS = today(); rE = null; rFresh = true; } if (cur && isM()) closeTodo(); render(); scrollTo({ top: 0 }); return; }
+  if (ds.view) { view = ds.view; showDone = false; if (view === 'range') { rS = today(); rE = null; rFresh = true; } else $('addDate').value = today(); if (cur && isM()) closeTodo(); render(); scrollTo({ top: 0 }); return; }
   if (ds.cat !== undefined) { catF = ds.cat && catF !== ds.cat ? ds.cat : null; if (view === 'settings') view = 'today'; if (catF) $('addCat').value = catF; render(); return; }
   if (ds.day) {
     const s = ds.day;
@@ -1066,8 +1108,8 @@ document.addEventListener('pointerdown', e => {
   const g = e.target.closest('.grip'); if (!g) return;
   const row = g.closest('.row'), grp = row && row.closest('.grp'); if (!grp) return;
   e.preventDefault();
-  dragging = { row, grp, key: row.dataset.key, id: row.dataset.id, start: [...grp.querySelectorAll('.row')].map(r => r.dataset.id).join() };
-  row.classList.add('dragging'); dragY = e.clientY;
+  dragging = { y0: e.clientY, moved: 0, row, grp, key: row.dataset.key, id: row.dataset.id, start: [...grp.querySelectorAll('.row')].map(r => r.dataset.id).join() };
+  row.classList.add('dragging'); document.body.classList.add('isdrag'); dragY = e.clientY;
   try { g.setPointerCapture(e.pointerId); } catch (err) {}
   const tick = () => { if (!dragging) return; const edge = 70; if (dragY < edge) scrollBy(0, -8); else if (dragY > innerHeight - edge - (isM() ? 64 : 0)) scrollBy(0, 8); moveTo(dragY); scrollRaf = requestAnimationFrame(tick); };
   scrollRaf = requestAnimationFrame(tick);
@@ -1081,15 +1123,17 @@ function moveTo(y) {
   }
   const last = rows[rows.length - 1]; if (last && last.nextElementSibling !== row && y > last.getBoundingClientRect().top) last.after(row);
 }
-document.addEventListener('pointermove', e => { if (dragging) { dragY = e.clientY; e.preventDefault(); } }, { passive: false });
+document.addEventListener('pointermove', e => { if (dragging) { dragY = e.clientY; dragging.moved = Math.max(dragging.moved, Math.abs(e.clientY - dragging.y0)); e.preventDefault(); } }, { passive: false });
 const endDrag = () => {
   if (!dragging) return;
   cancelAnimationFrame(scrollRaf);
-  const { row, grp, start } = dragging;
-  row.classList.remove('dragging');
+  const { row, grp, start, moved, key } = dragging;
+  row.classList.remove('dragging'); document.body.classList.remove('isdrag');
+  const others = [...grp.querySelectorAll('.row')].filter(r => r !== row);
   const ids = [...grp.querySelectorAll('.row')].map(r => r.dataset.id);
   dragging = null;
-  if (ids.join() !== start) reorder(ids); else if (pendingRender) render();
+  if (ids.join() !== start) reorder(ids);
+  else { if (moved > 30) toast(!others.some(r => r.dataset.key === key) ? (key.startsWith('1') ? '완료한 할 일은 완료한 것끼리만 순서를 바꿀 수 있어요' : '같은 날짜의 할 일끼리만 순서를 바꿀 수 있어요. 날짜를 바꾸면 자리가 자동으로 바뀌어요') : '끝까지 끌어서 놓으면 자리가 바뀌어요'); if (pendingRender) render(); }
   pendingRender = false;
 };
 document.addEventListener('pointerup', endDrag); document.addEventListener('pointercancel', endDrag);
