@@ -110,6 +110,32 @@ h1{margin:2px 0 0;font-size:28px;line-height:1.15;letter-spacing:-.02em}
 .ddi .n{margin-left:auto;font-size:12px;color:#7C7269}
 .ddall{border:0;border-top:1px solid #EFE7E0!important;border-radius:0 0 9px 9px!important;background:transparent;color:#7C7269!important;font-size:13px;padding:10px!important;margin-top:4px;text-align:left}
 html.m .catdd{display:none}
+html.m #chips,html.m #stbar{display:none!important}
+#mfilter{display:none}
+html.m #mfilter{display:flex;align-items:center;gap:10px;min-height:40px}
+.mfb{flex:none;height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:var(--box,#fff);color:var(--text);font-size:13.5px;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.mfb.on{border-color:var(--text)}
+.mfb .k{background:var(--acc);color:var(--on);min-width:18px;height:18px;border-radius:9px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+.mfs{font-size:13px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sheetbg{position:fixed;inset:0;background:rgba(40,30,25,.35);z-index:75}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:76;background:#FFFFFF;color:#3D3631;--text:#3D3631;--sub:#6E645B;--line:#EFE7E0;--card:#FFFFFF;--soft:#FAF6F2;border-radius:22px 22px 0 0;padding:8px 18px calc(16px + env(safe-area-inset-bottom));max-height:82vh;overflow-y:auto;box-shadow:0 -8px 30px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:14px}
+html.mini .sheet{max-width:440px;margin:0 auto}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:#DDD3CA;align-self:center;margin:4px 0 0}
+.sheet .sh{display:flex;align-items:center;justify-content:space-between}
+.sheet .sh b{font-size:17px}
+.sheet .sh button{border:0;background:transparent;color:var(--deep);font-weight:700;font-size:14px;min-height:40px;padding:0 6px}
+.sheet .sl{font-size:13px;font-weight:700;color:#6E645B;margin-bottom:8px}
+.sheet .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#F5EFEA;border-radius:12px;padding:4px}
+.sheet .seg button{border:0;background:transparent;border-radius:9px;height:40px;font-size:14px;color:#6E645B}
+.sheet .seg button.on{background:#FFFFFF;color:#3D3631;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.sheet .cg{display:flex;flex-wrap:wrap;gap:8px}
+.sheet .cg button{height:38px;padding:0 13px;border-radius:19px;border:1px solid #E5DBD2;background:#FFFFFF;font-size:14px;display:inline-flex;align-items:center;gap:7px;color:#3D3631}
+.sheet .cg button.on{border-color:#3D3631;background:#3D3631;color:#FFFFFF;font-weight:600}
+.sheet .cg button .dot{width:8px;height:8px}
+.sheet .ft{display:flex;gap:8px;align-items:center;border-top:1px solid #EFE7E0;padding-top:12px}
+.sheet .ft .clr{border:0;background:transparent;color:#6E645B;font-size:13px;min-height:40px;padding:0 4px}
+.sheet .ft .clr:disabled{opacity:.4}
+.sheet .ft .btn{margin-left:auto;height:44px;padding:0 24px}
 .stbar .clr{margin-left:auto;font-size:12px;padding:6px 8px}
 .stbar .clr:hover{color:var(--red)}
 html.mini .stbar{display:none}
@@ -191,6 +217,8 @@ html.boxdark .row[style*="--rowbg"]{--text:#3D3631;--sub:#6E645B;--red:#C24A3A;c
 html.boxdark .ck{border-color:rgba(255,255,255,.55)}
 html.boxdark .field,html.boxdark select.field option{color-scheme:dark}
 html.boxdark .grip{color:rgba(255,255,255,.6)}
+html.boxdark input::placeholder{color:rgba(255,255,255,.62)}
+html.boxdark .row[style*="--rowbg"] .grip{color:#A89C92}
 /* ---- 설정 ---- */
 .set{display:flex;flex-direction:column;gap:16px;max-width:680px}
 .set section{background:var(--box,#FFFFFF);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:16px}
@@ -357,6 +385,7 @@ html.m:not(.mini) .detail.open~.toast,html.m .detail.open+.toast{bottom:150px}
     </div>
     <div id="sumBox"><div class="sum" id="sum"></div><div class="left" id="left"></div><div class="bar"><div id="prog" style="width:0"></div></div></div>
     <div class="chips" id="chips" aria-label="카테고리 고르기"></div>
+    <div id="mfilter"></div>
     <div class="mcal" id="mcal"></div>
     <form class="add" id="addForm" autocomplete="off">
       <div class="top">
@@ -468,7 +497,7 @@ const D = { todos: [], raw: new Map(), cats: DEFAULT_CATEGORIES, comments: [], s
 try { const c = JSON.parse(localStorage.getItem('hayeonB_theme')); if (c) D.bset = c; } catch (e) {}
 const STARTED = Date.now() - 30000;
 let me = '', myEmail = '', user = null, db = null, ready = { todos: false, meta: false, comments: false };
-let statusF = 'all', view = 'today', catSel = new Set(), ddOpen = false, rS = null, rE = null, rFresh = false, cur = null, query = '', showDone = false, calMonth = today().slice(0, 7), infoOpen = false, editC = null, nTab = 'all';
+let statusF = 'all', view = 'today', catSel = new Set(), ddOpen = false, mfOpen = false, rS = null, rE = null, rFresh = false, cur = null, query = '', showDone = false, calMonth = today().slice(0, 7), infoOpen = false, editC = null, nTab = 'all';
 const VIEW_HASH = (location.hash || '').toLowerCase();
 const IS_PIP = VIEW_HASH === '#mini-pip';
 let mini = VIEW_HASH === '#mini' || IS_PIP;
@@ -792,6 +821,11 @@ function renderHead() {
   $('dateTop').textContent = set ? '' : md(d);
   $('sumBox').hidden = set; $('addForm').hidden = set; $('chips').hidden = set; $('stbar').hidden = set;
   const doneAll = D.todos.filter(t => t.completed).length;
+  $('mfilter').hidden = set;
+  const stUse = mini ? 'all' : statusF, act = (stUse !== 'all' ? 1 : 0) + (catSel.size ? 1 : 0);
+  const stName = { all: '전체', active: '진행 중', done: '완료' }[stUse];
+  $('mfilter').innerHTML = `<button type="button" class="mfb ${act ? 'on' : ''}" data-mf="1" aria-haspopup="dialog" aria-expanded="${mfOpen}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>필터${act ? `<span class="k">${act}</span>` : ''}</button><span class="mfs">${mini ? '' : esc(stName) + ' · '}${catSel.size ? esc(catLabel()) : '모든 과목'}</span>`;
+  drawSheet(doneAll);
   $('stbar').innerHTML = [['all', '전체'], ['active', '진행 중'], ['done', '완료']].map(([k, l]) => `<button type="button" data-st="${k}" class="${statusF === k ? 'on' : ''}" aria-pressed="${statusF === k}">${l}</button>`).join('') + `<div class="catdd"><button type="button" class="ddb ${catSel.size ? 'on' : ''}" data-ddtoggle="1" aria-expanded="${ddOpen}">과목: ${catSel.size ? esc(catLabel()) : '전체'} ▾</button>${ddOpen ? `<div class="ddp" role="group" aria-label="과목 고르기">${D.cats.map(c => { const k = catOf(c.id); return `<label class="ddi"><input type="checkbox" data-catc="${c.id}" ${catSel.has(c.id) ? 'checked' : ''}><span class="dot" style="background:${k.dot}"></span>${esc(c.name)}<span class="n">${D.todos.filter(t => t.categoryId === c.id && !t.completed).length || ''}</span></label>`; }).join('')}<button type="button" class="ddall" data-ddall="1">모든 과목 보기</button></div>` : ''}</div>` + `<button type="button" class="clr" data-clrdone="1" ${doneAll ? '' : 'disabled'}>완료 항목 지우기${doneAll ? ` (${doneAll})` : ''}</button>`;
   $('mcal').style.display = view === 'range' && !set ? 'block' : 'none';
   if (set) return;
@@ -914,6 +948,21 @@ function renderDetail(force) {
 }
 function render() { renderNav(); renderHead(); renderCal(); renderList(); renderDetail(); }
 
+/* ================= 휴대폰 필터 (아래에서 올라오는 창) ================= */
+let sheetEl = null;
+function drawSheet(doneAll) {
+  if (!mfOpen || !isM()) { if (sheetEl) { sheetEl.remove(); sheetEl = null; } return; }
+  if (doneAll === undefined) doneAll = D.todos.filter(t => t.completed).length;
+  if (!sheetEl) { sheetEl = document.createElement('div'); document.body.appendChild(sheetEl); }
+  const st = [['all', '전체'], ['active', '진행 중'], ['done', '완료']];
+  sheetEl.innerHTML = `<div class="sheetbg" data-mfclose="1"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="필터">
+    <span class="grab" aria-hidden="true"></span>
+    <div class="sh"><b>필터</b><button type="button" data-mfreset="1">처음대로</button></div>
+    ${mini ? '' : `<div><div class="sl">완료 여부</div><div class="seg">${st.map(([k, l]) => `<button type="button" data-st="${k}" class="${statusF === k ? 'on' : ''}" aria-pressed="${statusF === k}">${l}</button>`).join('')}</div></div>`}
+    <div><div class="sl">과목 · 여러 개 고를 수 있어요</div><div class="cg"><button type="button" data-catm="" class="${!catSel.size ? 'on' : ''}" aria-pressed="${!catSel.size}">모든 과목</button>${D.cats.map(c => { const on = catSel.has(c.id), k = catOf(c.id); return `<button type="button" data-catm="${c.id}" class="${on ? 'on' : ''}" aria-pressed="${on}"><span class="dot" style="background:${k.dot}"></span>${esc(c.name)}</button>`; }).join('')}</div></div>
+    <div class="ft">${mini ? '' : `<button type="button" class="clr" data-clrdone="1" ${doneAll ? '' : 'disabled'}>완료 항목 지우기${doneAll ? ` (${doneAll})` : ''}</button>`}<button type="button" class="btn" data-mfclose="1">${visible().length}개 보기</button></div>
+  </div>`;
+}
 /* ================= 알림 창 ================= */
 let np = null;
 const NT = { all: '전체', add: '추가', done: '완료', comment: '댓글' }, NTL = { add: '할 일 추가', done: '할 일 완료', comment: '댓글' };
@@ -997,6 +1046,7 @@ document.addEventListener('click', e => {
   }
   if (ds.st) { statusF = ds.st; renderHead(); renderList(); return; }
   if (ds.clrdone) {
+    if (mfOpen) { mfOpen = false; renderHead(); }
     const L = D.todos.filter(t => t.completed);
     if (!L.length) return;
     const nc = D.comments.filter(c => L.some(t => t.id === c.todoId)).length;
@@ -1034,6 +1084,9 @@ document.addEventListener('click', e => {
   if (ds.view) { view = ds.view; showDone = false; if (view === 'range') { rS = today(); rE = null; rFresh = true; } else $('addDate').value = today(); if (cur && isM()) closeTodo(); render(); scrollTo({ top: 0 }); return; }
   if (ds.cat !== undefined) { const only = catSel.size === 1 && catSel.has(ds.cat); catSel = new Set(ds.cat && !only ? [ds.cat] : []); if (view === 'settings') view = 'today'; if (oneCat()) $('addCat').value = oneCat(); render(); return; }
   if (ds.catm !== undefined) { if (!ds.catm) catSel.clear(); else if (catSel.has(ds.catm)) catSel.delete(ds.catm); else catSel.add(ds.catm); if (view === 'settings') view = 'today'; if (oneCat()) $('addCat').value = oneCat(); render(); return; }
+  if (ds.mf) { mfOpen = !mfOpen; renderHead(); return; }
+  if (ds.mfclose) { mfOpen = false; renderHead(); return; }
+  if (ds.mfreset) { statusF = 'all'; catSel.clear(); render(); return; }
   if (ds.ddtoggle) { ddOpen = !ddOpen; renderHead(); return; }
   if (ds.ddall) { catSel.clear(); render(); return; }
   if (ds.day) {
@@ -1224,7 +1277,7 @@ document.addEventListener('pointerdown', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'ceText' && !e.isComposing) { e.preventDefault(); document.querySelector('[data-savec]')?.click(); return; }
-  if (e.key === 'Escape') { if ($('mask').classList.contains('on')) closeAsk(); else if (np) { np.remove(); np = null; } else if (editC) { editC = null; renderDetail(true); } else if (tp) closeTp(); else if (cur) closeTodo(); }
+  if (e.key === 'Escape') { if ($('mask').classList.contains('on')) closeAsk(); else if (mfOpen) { mfOpen = false; renderHead(); } else if (np) { np.remove(); np = null; } else if (editC) { editC = null; renderDetail(true); } else if (tp) closeTp(); else if (cur) closeTodo(); }
 });
 addEventListener('resize', () => { placeTp(); layout(); });
 
