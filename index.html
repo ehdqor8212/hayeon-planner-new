@@ -27,7 +27,7 @@ button{cursor:pointer}
 
 /* ---- 틀: 배경 위에 흰 카드 세 장 ---- */
 .app{display:grid;grid-template-columns:260px minmax(0,1fr) 380px;gap:18px;padding:18px;min-height:100vh;align-items:start}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 2px 14px rgba(90,60,40,.05)}
+.panel{background:var(--box,#FFFFFF);color:var(--text);border:1px solid var(--line);border-radius:22px;box-shadow:0 2px 14px rgba(90,60,40,.05)}
 .side{padding:20px 14px;display:flex;flex-direction:column;gap:16px;position:sticky;top:18px;max-height:calc(100vh - 36px);overflow-y:auto}
 .brand{padding:0 6px}
 .brand b{font-size:17px;display:block;letter-spacing:-.01em}
@@ -175,9 +175,15 @@ body.isdrag,body.isdrag *{cursor:grabbing!important;user-select:none}
 .cform input{flex:1;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--card)}
 .dempty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--sub);padding:24px;font-size:14px}
 
+/* ---- 박스 색 (어두운 박스는 글자를 밝게) ---- */
+html.boxdark:not(.m) .panel,html.boxdark.m #list,html.boxdark.m .detail,html.boxdark.m .add,html.boxdark.m .mcal,html.boxdark .set section{--card:rgba(255,255,255,.10);--text:#FFFFFF;--sub:#E4DCD5;--line:rgba(255,255,255,.18);--soft:rgba(255,255,255,.07);--redbg:rgba(255,130,110,.20);--red:#FFB9AC;--deep:var(--deepL);--sel:rgba(255,255,255,.16)}
+html.boxdark .row[style*="--rowbg"]{--text:#3D3631;--sub:#6E645B;--red:#C24A3A;color:#3D3631}
+html.boxdark .ck{border-color:rgba(255,255,255,.55)}
+html.boxdark .field,html.boxdark select.field option{color-scheme:dark}
+html.boxdark .grip{color:rgba(255,255,255,.6)}
 /* ---- 설정 ---- */
 .set{display:flex;flex-direction:column;gap:16px;max-width:680px}
-.set section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.set section{background:var(--box,#FFFFFF);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:16px}
 .set h2{margin:0 0 4px;font-size:16px}
 .set p{margin:0 0 12px;font-size:13px;color:var(--sub)}
 .sw{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -233,8 +239,8 @@ html.m .sum span{font-size:12px;padding:2px 8px}
 html.m .left{font-size:13px;margin-top:4px}
 html.m .bar{width:100%;height:5px;margin-top:6px}
 html.m .chips{display:flex}
-html.m .add{background:var(--card)}
-html.m #list{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:2px 10px 6px;overflow:hidden}
+html.m .add{background:var(--box,#FFFFFF);color:var(--text)}
+html.m #list{background:var(--box,#FFFFFF);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:2px 10px 6px;overflow:hidden}
 html.m #list:has(.set){background:transparent;border:0;padding:0}
 html.m .row{grid-template-columns:22px 26px minmax(0,1fr) auto;grid-template-areas:"g c t m" "g c s s";row-gap:3px;column-gap:8px;padding:10px 4px 10px 0;min-height:60px}
 html.m .row .grip{grid-area:g;height:100%;min-height:44px;width:26px}html.m .row .ck{grid-area:c}html.m .row .tl{grid-area:t;gap:6px;flex-wrap:wrap}html.m .row .cmw{grid-area:m;display:block}
@@ -251,7 +257,7 @@ html.m .npanel{left:8px!important;right:8px;width:auto;top:56px!important;height
 html.m .nb{grid-template-columns:80px minmax(0,1fr)}
 html.m .ib{min-width:40px;height:40px}
 html:not(.m) .mcal{display:none!important}
-.mcal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.mcal{background:var(--box,#FFFFFF);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
 html.mini .tabs,html.mini .mfull,html.mini #meTop,html.mini .mcal{display:none!important}
 html.mini .mmini{display:flex!important}
 .mmini{display:none!important}
@@ -432,6 +438,11 @@ const THEMES = {
   '회색':   { bg: 'linear-gradient(135deg,#F4F3F1 0%,#E7E5E2 100%)', base: '#E7E5E2', acc: '#9C948D', on: '#FFFFFF', deep: '#5C5751' },
   '배경 없음': { bg: '#FFFFFF', base: '#FFFFFF', acc: '#F4978E', on: '#FFFFFF', deep: '#D9654F' }
 };
+const BOXES = {
+  '기본': '#FFFFFF', '핑크': '#FFF0F5', '피치': '#FFF4EC', '버터': '#FEFCE8', '민트': '#F0FDF4', '하늘': '#F0F9FF', '라벤더': '#F5F3FF',
+  '그레이': '#7D7671', '블루네이비': '#4A647A', '블랙': '#1F1D1C'
+};
+const LIVE_BOX = { default: '기본', pink: '핑크', mint: '민트', gray: '그레이', slate: '블루네이비', black: '블랙' };
 const LIVE_THEME = { 'theme-cream': '크림', 'theme-peach': '피치', 'theme-butter': '버터', 'theme-mint': '민트', 'theme-sky': '하늘', 'theme-lavender': '라벤더' };
 function customTheme(hex) {
   const dark = lum(hex) < .55;
@@ -481,10 +492,15 @@ function rowColor(t) {
   const k = TODO_COLORS.find(x => x.id === c); return { bg: k ? k.bg : '', tx: '' };
 }
 const themeOf = () => { const b = D.bset || {}; if (b.theme === '내 색' && b.custom) return customTheme(b.custom); return THEMES[b.theme] || THEMES[LIVE_THEME[D.liveTheme]] || THEMES['크림']; };
+function boxName() { const b = D.bset || {}; return b.box || LIVE_BOX[D.liveBox] || '기본'; }
+function boxHex() { const b = D.bset || {}; if (boxName() === '내 색' && b.boxCustom) return b.boxCustom; return BOXES[boxName()] || '#FFFFFF'; }
 function applyTheme() {
   const t = themeOf(), r = document.documentElement.style;
   r.setProperty('--bgimg', t.bg); r.setProperty('--acc', t.acc); r.setProperty('--on', t.on); r.setProperty('--deep', t.deep);
   r.setProperty('--sel', mix(t.acc, '#ffffff', .8));
+  r.setProperty('--deepL', mix(t.acc, '#ffffff', .4));
+  const bx = boxHex(); r.setProperty('--box', bx);
+  document.documentElement.classList.toggle('boxdark', lum(bx) < .45);
   document.documentElement.style.background = t.base;
   document.querySelector('meta[name=theme-color]').content = '#FFFFFF'; // 휴대폰 아래 바를 아래 탭과 같은 흰색으로
 }
@@ -618,7 +634,7 @@ function markSeen(id) {
   seenT = setTimeout(() => { if (db && user) commit(b => b.set(F().doc(db, 'planners', PLANNER_ID, 'reads', user.uid), { seen: D.seen, updatedAt: Date.now() }, { merge: true })); }, 400);
 }
 function saveNRead() { if (db && user) commit(b => b.set(F().doc(db, 'planners', PLANNER_ID, 'notiReads', user.uid), D.nRead, { merge: true })); }
-function saveBset() { try { localStorage.setItem('hayeonB_theme', JSON.stringify(D.bset)); } catch (e) {} commit(b => b.set(F().doc(db, 'planners', PLANNER_ID, 'settings', 'b'), { ...D.bset, ...stamp() }, { merge: true })); }
+function saveBset() { try { localStorage.setItem('hayeonB_theme', JSON.stringify(D.bset)); } catch (e) {} const clean = {}; for (const k in D.bset) if (D.bset[k] !== undefined && D.bset[k] !== null) clean[k] = D.bset[k]; commit(b => b.set(F().doc(db, 'planners', PLANNER_ID, 'settings', 'b'), { ...clean, ...stamp() }, { merge: true })); }
 function saveProfiles() { commit(b => b.set(F().doc(db, 'planners', PLANNER_ID, 'settings', 'profiles'), { people: D.profiles, ...stamp() }), '프로필을 저장하지 못했어요. 사진이 너무 크면 다른 사진을 골라 주세요.'); }
 function saveCats() { commit(b => b.set(F().doc(db, 'planners', PLANNER_ID), { categories: D.cats, ...stamp() }, { merge: true })); render(); }
 
@@ -655,7 +671,7 @@ function applyComments(snap) {
   ready.comments = true; render();
 }
 function applyMeta(snap) {
-  if (snap.exists()) { const v = snap.data(); if (Array.isArray(v.categories) && v.categories.length) D.cats = v.categories; D.liveTheme = v.theme || null; }
+  if (snap.exists()) { const v = snap.data(); if (Array.isArray(v.categories) && v.categories.length) D.cats = v.categories; D.liveTheme = v.theme || null; D.liveBox = v.boxColor || null; }
   ready.meta = true; applyTheme(); render();
 }
 let unsubs = [];
@@ -682,7 +698,7 @@ function start() {
     unsubs.push(FB.onSnapshot(FB.doc(db, ...P), applyMeta, err));
     unsubs.push(FB.onSnapshot(FB.doc(db, ...P, 'reads', u.uid), s => { if (!s.exists()) return; const r = (s.data() || {}).seen || {}; let ch = false; for (const k in r) if ((r[k] || 0) > (D.seen[k] || 0)) { D.seen[k] = r[k]; ch = true; } if (ch) render(); }, e => console.warn(e)));
     unsubs.push(FB.onSnapshot(FB.doc(db, ...P, 'notiReads', u.uid), s => { if (!s.exists()) { if (!s.metadata.fromCache && !D.nRead.all) { D.nRead.all = Date.now() - 864e5; saveNRead(); render(); } return; } { const v = s.data(); D.nRead = { all: Math.max(D.nRead.all || 0, v.all || 0), ids: { ...(v.ids || {}), ...(D.nRead.ids || {}) } }; render(); } }, e => console.warn(e)));
-    unsubs.push(FB.onSnapshot(FB.doc(db, ...P, 'settings', 'b'), s => { if (s.exists()) { const v = s.data(); D.bset = { theme: v.theme, custom: v.custom }; try { localStorage.setItem('hayeonB_theme', JSON.stringify(D.bset)); } catch (e) {} applyTheme(); render(); } }, e => console.warn(e)));
+    unsubs.push(FB.onSnapshot(FB.doc(db, ...P, 'settings', 'b'), s => { if (s.exists()) { const v = s.data(); D.bset = { theme: v.theme, custom: v.custom, box: v.box, boxCustom: v.boxCustom }; try { localStorage.setItem('hayeonB_theme', JSON.stringify(D.bset)); } catch (e) {} applyTheme(); render(); } }, e => console.warn(e)));
     unsubs.push(FB.onSnapshot(FB.doc(db, ...P, 'settings', 'profiles'), s => { if (s.exists()) { D.profiles = { ...DEF_PROFILES, ...((s.data() || {}).people || {}) }; render(); } }, e => console.warn(e)));
     render();
   });
@@ -810,12 +826,16 @@ function settingsHTML() {
   const b = D.bset || {}, curTh = b.theme || LIVE_THEME[D.liveTheme] || '크림';
   const sw = Object.entries(THEMES).map(([k, v]) => `<div class="swi"><button type="button" data-th="${k}" class="${k === curTh ? 'on' : ''}" style="background:${v.bg};border:1px solid #DDD5CD" aria-label="${k}"></button><span class="swl">${k}</span></div>`).join('')
     + `<div class="swi"><label class="pick ${curTh === '내 색' ? 'on' : ''}"><span class="sr">내 색 직접 고르기</span><input type="color" class="cpick" value="${b.custom || '#F4978E'}"></label><span class="swl">내 색</span></div>`;
+  const bn = boxName();
+  const boxSw = Object.entries(BOXES).map(([k, v]) => `<div class="swi"><button type="button" data-bx="${k}" class="${k === bn ? 'on' : ''}" style="background:${v};border:1px solid #CFC6BD" aria-label="박스 ${k}"></button><span class="swl">${k}</span></div>`).join('')
+    + `<div class="swi"><label class="pick ${bn === '내 색' ? 'on' : ''}"><span class="sr">박스 색 직접 고르기</span><input type="color" class="bpick" value="${(D.bset || {}).boxCustom || '#4A647A'}"></label><span class="swl">내 색</span></div>`;
   const cats = D.cats.map(x => { const c = catOf(x.id), used = D.todos.some(t => t.categoryId === x.id); return `<div class="crow"><label class="sr" for="cn_${x.id}">${esc(c.name)} 이름</label><input class="nm" id="cn_${x.id}" data-cname="${x.id}" value="${esc(c.name)}" maxlength="10"><div class="sw">${BADGE_COLORS.map((p, i) => { const q = parseBadge(p); return `<button type="button" data-cc="${x.id}:${i}" class="${x.badge === p ? 'on' : ''}" style="background:${q.bg};border:2px solid ${mix(q.fg, '#ffffff', .4)}" aria-label="${esc(c.name)} 색 ${i + 1}"></button>`; }).join('')}</div>${chipHTML(x.id)}<button type="button" class="x" data-cdel="${x.id}" ${used ? 'title="이 과목을 쓰는 할 일이 있어요"' : ''}>지우기</button></div>`; }).join('');
   const profs = PEOPLE.map(p => `<div class="prow">${avHTML(p, 44)}<b style="width:40px">${p}</b><div class="sw">${AV_COLORS.map(c => `<button type="button" data-pc="${p}:${c}" class="${((D.profiles || {})[p] || {}).color === c ? 'on' : ''}" style="background:${c}" aria-label="${p} 프로필 색"></button>`).join('')}</div>
     ${p === me ? `<label class="btn ghost upl" style="height:36px">사진 넣기<input type="file" accept="image/*" id="photo"></label>${((D.profiles || {})[p] || {}).photo ? '<button type="button" class="btn ghost" data-nophoto="1" style="height:36px">사진 빼기</button>' : ''}` : ''}</div>`).join('');
   return `<div class="set">
     <section><h2>하연이의 하루 조각 ✨</h2><p style="margin:0">세상에 하나뿐인 하연이만의 데일리 노트</p><div class="sync" id="syncSet" style="padding:10px 0 0"></div></section>
-    <section><h2>화면 색</h2><p>배경만 바뀌고, 추가 버튼처럼 눈에 띄어야 하는 곳에만 같은 색이 붙어요. 무지개 동그라미로 원하는 색을 직접 고를 수 있어요. 가족 모두의 새 버전 화면에 같이 적용돼요.</p><div class="sw" style="gap:6px">${sw}</div></section>
+    <section><h2>화면 색</h2><p>뒤쪽 배경 색이에요. 추가 버튼처럼 눈에 띄어야 하는 곳에도 같은 색이 붙어요. 무지개 동그라미로 원하는 색을 직접 고를 수 있어요. 가족 모두의 새 버전 화면에 같이 적용돼요.</p><div class="sw" style="gap:6px">${sw}</div></section>
+    <section><h2>박스 색</h2><p>메뉴 · 목록 · 상세가 올라가는 카드 색이에요. 어두운 색을 고르면 글자가 밝게 바뀌어요.</p><div class="sw" style="gap:6px">${boxSw}</div></section>
     <section><h2>카테고리</h2><p>이름을 고치거나 색을 바꿔요. 지금 쓰는 앱에도 똑같이 반영돼요.</p>${cats}
       <form class="crow" id="catAdd" style="border-top:1px solid var(--line)"><label class="sr" for="catNew">새 카테고리 이름</label><input class="nm" id="catNew" placeholder="새 과목 이름" maxlength="10"><button class="btn" type="submit" style="height:36px">추가</button></form></section>
     <section><h2>프로필</h2><p>동그라미 색을 고르거나, 내 프로필에는 사진을 넣을 수 있어요.</p>${profs}</section>
@@ -970,6 +990,7 @@ document.addEventListener('click', e => {
   if (ds.pip) { openFloatingMini(); return; }
   if (ds.mini) { setMini(true); return; }
   if (ds.full) { setMini(false); return; }
+  if (ds.bx) { D.bset = { ...(D.bset || {}), box: ds.bx }; applyTheme(); saveBset(); renderList(); return; }
   if (ds.th) { D.bset = { ...(D.bset || {}), theme: ds.th }; applyTheme(); saveBset(); renderList(); return; }
   if (ds.cc) { const [id, i] = ds.cc.split(':'); const c = D.cats.find(x => x.id === id); if (c) { c.badge = BADGE_COLORS[+i]; saveCats(); } return; }
   if (ds.cdel) {
@@ -1045,12 +1066,14 @@ document.addEventListener('submit', e => {
 const clamp = (v, max) => { const n = parseInt(String(v).replace(/\D/g, ''), 10); return isNaN(n) ? 0 : Math.min(n, max); };
 let thT = 0;
 document.addEventListener('input', e => {
-  if (e.target.classList?.contains('cpick')) { D.bset = { theme: '내 색', custom: e.target.value }; applyTheme(); clearTimeout(thT); thT = setTimeout(saveBset, 600); }
+  if (e.target.classList?.contains('cpick')) { D.bset = { ...(D.bset || {}), theme: '내 색', custom: e.target.value }; applyTheme(); clearTimeout(thT); thT = setTimeout(saveBset, 600); }
   if (e.target.matches?.('[data-tp]')) e.target.value = e.target.value.replace(/\D/g, '');
+  if (e.target.classList?.contains('bpick')) { D.bset = { ...(D.bset || {}), box: '내 색', boxCustom: e.target.value }; applyTheme(); clearTimeout(thT); thT = setTimeout(saveBset, 600); }
 });
 document.addEventListener('change', e => {
   const id = e.target.id;
-  if (e.target.classList.contains('cpick')) { D.bset = { theme: '내 색', custom: e.target.value }; applyTheme(); saveBset(); renderList(); return; }
+  if (e.target.classList.contains('cpick')) { D.bset = { ...(D.bset || {}), theme: '내 색', custom: e.target.value }; applyTheme(); saveBset(); renderList(); return; }
+  if (e.target.classList.contains('bpick')) { D.bset = { ...(D.bset || {}), box: '내 색', boxCustom: e.target.value }; applyTheme(); saveBset(); renderList(); return; }
   if (e.target.classList.contains('tcpick')) { const t = D.todos.find(x => x.id === cur); if (t) saveTodo(t, { color: e.target.value }); renderDetail(true); return; }
   if (e.target.dataset.cname) { const c = D.cats.find(x => x.id === e.target.dataset.cname), v = e.target.value.trim(); if (c && v && v !== c.name) { c.name = v; saveCats(); } return; }
   if (id === 'photo') {
