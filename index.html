@@ -171,6 +171,13 @@ body.isdrag,body.isdrag *{cursor:grabbing!important;user-select:none}
 .due{font-size:13px;white-space:nowrap;color:var(--sub)}
 .due.red{color:var(--red);font-weight:700}
 .byl{font-size:12px;color:var(--sub);white-space:nowrap}
+.mv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.mv button{width:30px;height:22px;border:0;background:transparent;border-radius:6px;color:#A89C92;display:flex;align-items:center;justify-content:center;padding:0}
+.mv button:hover:not(:disabled){color:var(--text);background:rgba(0,0,0,.06)}
+.mv button:disabled{opacity:.25;cursor:default}
+html.boxdark .mv button{color:rgba(255,255,255,.6)}
+html.boxdark .row[style*="--rowbg"] .mv button{color:#A89C92}
+html.m .row .mv{grid-area:g}
 .rdel{width:34px;height:40px;border:0;background:transparent;border-radius:8px;color:#CBBFB5;display:flex;align-items:center;justify-content:center;padding:0}
 .rdel:hover{color:var(--red);background:rgba(194,74,58,.08)}
 html.boxdark .rdel{color:rgba(255,255,255,.45)}
@@ -813,9 +820,17 @@ function rowHTML(t, g) {
     <span class="dsk right">${dueTx}</span>
     <span class="cmw">${cmHTML}</span>
     <span class="sub">${dueTx}</span>
-    <span class="grip" data-grip="1" title="끌어서 순서 바꾸기" aria-hidden="true">⋮⋮</span>
+    <span class="mv"><button type="button" data-mv="-1" data-mid="${t.id}" aria-label="'${esc(t.text)}' 위로" title="위로"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" data-mv="1" data-mid="${t.id}" aria-label="'${esc(t.text)}' 아래로" title="아래로"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>
     <button type="button" class="rdel" data-del="${t.id}" aria-label="'${esc(t.text)}' 삭제" title="삭제"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
   </div>`;
+}
+function markMv() {
+  document.querySelectorAll('#list .grp').forEach(g => {
+    const rows = [...g.querySelectorAll('.row')];
+    rows.forEach(r => { const same = rows.filter(x => x.dataset.key === r.dataset.key), i = same.indexOf(r);
+      const up = r.querySelector('[data-mv="-1"]'), dn = r.querySelector('[data-mv="1"]');
+      if (up) up.disabled = i === 0; if (dn) dn.disabled = i === same.length - 1; });
+  });
 }
 function renderList() {
   if (dragging) { pendingRender = true; return; }
@@ -841,6 +856,7 @@ function renderList() {
       html += `<div class="grp" data-g="${g}"><div class="gh ${g === 'a' ? 'red' : ''}">${GROUPS[g]} <small>${sub}${arr.length}</small>${g === 'z' ? '<button type="button" data-showdone="0">접기</button>' : ''}</div>${arr.map(t => rowHTML(t, g)).join('')}</div>`;
     }
   }
+  setTimeout(markMv, 0);
   $('list').innerHTML = html || `<div class="empty">${ready.todos ? (mini ? '지난 일도 오늘 할 일도 없어요 🎉' : view === 'undated' ? '아직 날짜가 안 정해진 할 일을 여기에 적어 두면 잊지 않아요 📝' : '할 일이 없어요. 위에서 하나 추가해 보세요') : '불러오는 중…'}</div>`;
 }
 function renderHead() {
@@ -908,15 +924,15 @@ function settingsHTML() {
   const boxSw = Object.entries(BOXES).map(([k, v]) => `<div class="swi"><button type="button" data-bx="${k}" class="${k === bn ? 'on' : ''}" style="background:${v};border:1px solid #CFC6BD" aria-label="박스 ${k}"></button><span class="swl">${k}</span></div>`).join('')
     + `<div class="swi"><label class="pick ${bn === '내 색' ? 'on' : ''}"><span class="sr">박스 색 직접 고르기</span><input type="color" class="bpick" value="${(D.bset || {}).boxCustom || '#4A647A'}"></label><span class="swl">내 색</span></div>`;
   const cats = D.cats.map(x => { const c = catOf(x.id), used = D.todos.some(t => t.categoryId === x.id); return `<div class="crow"><label class="sr" for="cn_${x.id}">${esc(c.name)} 이름</label><input class="nm" id="cn_${x.id}" data-cname="${x.id}" value="${esc(c.name)}" maxlength="10"><div class="sw">${BADGE_COLORS.map((p, i) => { const q = parseBadge(p); return `<button type="button" data-cc="${x.id}:${i}" class="${x.badge === p ? 'on' : ''}" style="background:${q.bg};border:2px solid ${mix(q.fg, '#ffffff', .4)}" aria-label="${esc(c.name)} 색 ${i + 1}"></button>`; }).join('')}</div>${chipHTML(x.id)}<button type="button" class="x" data-cdel="${x.id}" ${used ? 'title="이 카테고리를 쓰는 할 일이 있어요"' : ''}>지우기</button></div>`; }).join('');
-  const profs = PEOPLE.map(p => `<div class="prow">${avHTML(p, 44)}<b style="width:40px">${p}</b><div class="sw">${AV_COLORS.map(c => `<button type="button" data-pc="${p}:${c}" class="${((D.profiles || {})[p] || {}).color === c ? 'on' : ''}" style="background:${c}" aria-label="${p} 프로필 색"></button>`).join('')}</div>
-    ${p === me ? `<label class="btn ghost upl" style="height:36px">사진 넣기<input type="file" accept="image/*" id="photo"></label>${((D.profiles || {})[p] || {}).photo ? '<button type="button" class="btn ghost" data-nophoto="1" style="height:36px">사진 빼기</button>' : ''}` : ''}</div>`).join('');
+  const mp = (D.profiles || {})[me] || {};
+  const profs = `<div class="prow">${avHTML(me, 44)}<b>${esc(me)}</b><label class="btn ghost upl" style="height:36px">사진 넣기<input type="file" accept="image/*" id="photo"></label>${mp.photo ? '<button type="button" class="btn ghost" data-nophoto="1" style="height:36px">사진 빼기</button>' : ''}</div>`;
   return `<div class="set">
     <section><h2>하연이의 하루 조각 ✨</h2><p style="margin:0">세상에 하나뿐인 하연이만의 데일리 노트</p><div class="sync" id="syncSet" style="padding:10px 0 0"></div></section>
     <section><h2>화면 색</h2><p>뒤쪽 배경 색이에요. 추가 버튼처럼 눈에 띄어야 하는 곳에도 같은 색이 붙어요. 무지개 동그라미로 원하는 색을 직접 고를 수 있어요. 가족 모두의 새 버전 화면에 같이 적용돼요.</p><div class="sw" style="gap:6px">${sw}</div></section>
     <section><h2>박스 색</h2><p>메뉴 · 목록 · 상세가 올라가는 카드 색이에요. 어두운 색을 고르면 글자가 밝게 바뀌어요.</p><div class="sw" style="gap:6px">${boxSw}</div></section>
     <section><h2>카테고리</h2><p>이름을 고치거나 색을 바꿔요. 지금 쓰는 앱에도 똑같이 반영돼요.</p>${cats}
       <form class="crow" id="catAdd" style="border-top:1px solid var(--line)"><label class="sr" for="catNew">새 카테고리 이름</label><input class="nm" id="catNew" placeholder="새 카테고리" maxlength="10"><button class="btn" type="submit" style="height:36px">추가</button></form></section>
-    <section><h2>프로필</h2><p>동그라미 색을 고르거나, 내 프로필에는 사진을 넣을 수 있어요.</p>${profs}</section>
+    <section><h2>내 프로필 사진</h2><p>오른쪽 위 동그라미에 보이는 사진이에요.</p>${profs}</section>
     <section><h2>백업</h2><p>할 일과 댓글을 파일로 저장해 둬요. 불러오면 지금 없는 할 일만 더해지고, 있는 건 그대로 둬요.</p>
       <div class="setbtns"><button type="button" class="btn ghost" data-backup="1">💾 백업 저장</button><button type="button" class="btn ghost" data-restore="1">📂 불러오기</button></div></section>
     <section class="pcOnly"><h2>간략 창</h2><p>📌를 누르면 다른 창 위에 작게 떠 있어요. 지난 일과 오늘 할 일만 보여줘요.</p>
@@ -1100,6 +1116,16 @@ document.addEventListener('click', e => {
       [{ label: '취소', style: 'ghost' }, { label: '지우기', style: 'danger', fn: () => clearDone(L) }], '완료한 할 일을 정말 모두 지울게요');
     return;
   }
+  if (ds.mv) {
+    const row = el.closest('.row'), grp = row && row.closest('.grp'); if (!grp) return;
+    const rows = [...grp.querySelectorAll('.row')], same = rows.filter(r => r.dataset.key === row.dataset.key);
+    const i = same.indexOf(row), j = i + Number(ds.mv); if (j < 0 || j >= same.length) return;
+    const ids = rows.map(r => r.dataset.id), a = ids.indexOf(row.dataset.id), b2 = ids.indexOf(same[j].dataset.id);
+    [ids[a], ids[b2]] = [ids[b2], ids[a]];
+    reorder(ids);
+    setTimeout(() => { const nb = document.querySelector(`.row[data-id="${ds.mid}"] [data-mv="${ds.mv}"]`); if (nb && !nb.disabled) nb.focus(); else document.querySelector(`.row[data-id="${ds.mid}"] .mv button:not(:disabled)`)?.focus(); }, 0);
+    return;
+  }
   if (ds.pip) { openFloatingMini(); return; }
   if (ds.mini) { setMini(true); return; }
   if (ds.full) { setMini(false); return; }
@@ -1165,7 +1191,7 @@ document.addEventListener('click', e => {
   if (ds.cancelc) { editC = null; renderDetail(true); return; }
   if (ds.savec) { const c = D.comments.find(x => x.id === ds.savec), v = $('ceText').value.trim(); if (c && v && v !== c.text) { c.text = v; c.edited = Date.now(); commit(b => b.update(cmRef(c.id), { text: v, editedAt: Date.now() })); } editC = null; renderDetail(true); return; }
   if (ds.q) { sendComment(ds.q); return; }
-  if (ds.id && !e.target.closest('button,.grip,.rdel')) openTodo(ds.id);
+  if (ds.id && !e.target.closest('button,.grip,.rdel,.mv')) openTodo(ds.id);
 });
 document.addEventListener('submit', e => {
   e.preventDefault();
