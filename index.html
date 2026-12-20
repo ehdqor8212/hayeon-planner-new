@@ -28,7 +28,8 @@ button{cursor:pointer}
 /* ---- 틀: 배경 위에 흰 카드 세 장 ---- */
 .app{display:grid;grid-template-columns:260px minmax(0,1fr) 380px;gap:18px;padding:18px;min-height:100vh;align-items:start}
 .panel{background:var(--box,#FFFFFF);color:var(--text);border:1px solid var(--line);border-radius:22px;box-shadow:0 2px 14px rgba(90,60,40,.05)}
-.side{padding:20px 14px;display:flex;flex-direction:column;gap:16px;position:sticky;top:18px;max-height:calc(100vh - 36px);overflow-y:auto}
+.side{padding:20px 14px;display:flex;flex-direction:column;gap:16px;position:sticky;top:18px;height:calc(100vh - 36px);overflow-y:auto}
+.sidefoot{margin-top:auto}
 .brand{padding:0 6px}
 .brand b{font-size:17px;display:block;letter-spacing:-.01em}
 .brand small{display:block;font-size:12px;color:var(--sub);margin-top:2px}
@@ -60,7 +61,7 @@ button{cursor:pointer}
 .av{width:32px;height:32px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;color:#3D3631}
 .av img{width:100%;height:100%;object-fit:cover}
 
-.main{padding:24px 28px 40px;display:flex;flex-direction:column;gap:14px}
+.main{padding:24px 28px 40px;display:flex;flex-direction:column;gap:14px;min-height:calc(100vh - 36px)}
 .greet{font-size:13px;font-weight:600;color:var(--deep)}
 .brandm{display:none;font-size:13px;font-weight:700}
 .head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -332,6 +333,11 @@ html.m:not(.mini) .detail.open~.toast,html.m .detail.open+.toast{bottom:150px}
 .dlg{background:var(--card);border-radius:18px;padding:22px 20px 18px;width:min(380px,100%);box-shadow:0 12px 40px rgba(0,0,0,.18);text-align:center}
 .dlg h2{margin:0 0 8px;font-size:18px}
 .dlg p{margin:0 0 18px;color:var(--sub);font-size:14px;line-height:1.6;white-space:pre-line}
+.ncw{margin:-4px 0 18px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.ncs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ncs button{width:34px;height:34px;border-radius:50%;border:2px solid;padding:0}
+.ncs button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--deep)}
+.ncp{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:8px}
 .dlg .r{display:flex;gap:8px}.dlg .btn{flex:1;height:44px}
 .gate{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:16px;background:var(--bgimg),#FFF8F0}
 .gate.on{display:flex}
@@ -1022,7 +1028,7 @@ let dlgFns = [];
 function ask(title, text, buttons, check, input) {
   $('dlgT').textContent = title; $('dlgP').textContent = text;
   const old = document.querySelector('.dchk'); if (old) old.remove();
-  const oi = $('dlgIn'); if (oi) oi.remove();
+  const oi = $('dlgIn'); if (oi) oi.remove(); const ow = document.querySelector('.ncw'); if (ow) ow.remove();
   if (input) $('dlgP').insertAdjacentHTML('afterend', `<input id="dlgIn" class="field" maxlength="10" placeholder="${esc(input)}" style="width:100%;margin:-6px 0 16px;height:44px;font-size:16px">`);
   if (check) $('dlgP').insertAdjacentHTML('afterend', `<label class="dchk"><input type="checkbox" id="dlgChk">${esc(check)}</label>`);
   dlgFns = buttons.map(b => b.fn);
@@ -1031,16 +1037,28 @@ function ask(title, text, buttons, check, input) {
   $('mask').classList.add('on'); (input ? $('dlgIn') : $('dlgR').querySelector('button')).focus();
 }
 const closeAsk = () => { $('mask').classList.remove('on'); dlgFns = []; };
-$('mask').onclick = e => { if (e.target.id === 'mask') { const f0 = dlgFns[0]; closeAsk(); f0 && f0(); return; } const b = e.target.closest('[data-dlg]'); if (b && !b.disabled) { const v = $('dlgIn') ? $('dlgIn').value.trim() : undefined; const f = dlgFns[+b.dataset.dlg]; closeAsk(); f && f(v); } };
+$('mask').onclick = e => { const nc = e.target.closest('[data-nc]'); if (nc) { ncCol = +nc.dataset.nc; drawNc(); return; } if (e.target.id === 'mask') { const f0 = dlgFns[0]; closeAsk(); f0 && f0(); return; } const b = e.target.closest('[data-dlg]'); if (b && !b.disabled) { const v = $('dlgIn') ? $('dlgIn').value.trim() : undefined; const f = dlgFns[+b.dataset.dlg]; closeAsk(); f && f(v); } };
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'dlgIn' && !e.isComposing) { e.preventDefault(); $('dlgR').lastElementChild.click(); } });
+let ncCol = 0;
 function newCategory(after, cancel) {
+  ncCol = D.cats.length % BADGE_COLORS.length;
   ask('새 카테고리', '이름을 적어 주세요. 색은 설정에서 바꿀 수 있어요.', [{ label: '취소', style: 'ghost', fn: cancel }, { label: '추가', fn: v => {
     if (!v) { cancel && cancel(); return; }
     const ex = D.cats.find(c => c.name === v); if (ex) { after(ex.id); return; }
-    const c = { id: 'cat_' + Date.now(), name: v, badge: BADGE_COLORS[D.cats.length % BADGE_COLORS.length] };
+    const c = { id: 'cat_' + Date.now(), name: v, badge: BADGE_COLORS[ncCol] };
     D.cats = [...D.cats, c]; saveCats(); after(c.id); toast(`'${v}' 카테고리를 만들었어요`);
   } }], null, '예: 방과후, 학원');
+  $('dlgP').textContent = '이름을 적고 색을 골라 주세요.';
+  $('dlgIn').insertAdjacentHTML('afterend', `<div class="ncw" role="group" aria-label="카테고리 색"></div>`);
+  drawNc();
 }
+function drawNc() {
+  const w = document.querySelector('.ncw'); if (!w) return;
+  const nm = ($('dlgIn') && $('dlgIn').value.trim()) || '새 카테고리';
+  const q = parseBadge(BADGE_COLORS[ncCol]);
+  w.innerHTML = `<div class="ncs">${BADGE_COLORS.map((b, i) => { const p = parseBadge(b); return `<button type="button" data-nc="${i}" class="${i === ncCol ? 'on' : ''}" style="background:${p.bg};border-color:${mix(p.fg, '#ffffff', .4)}" aria-label="색 ${i + 1}" aria-pressed="${i === ncCol}"></button>`; }).join('')}</div><div class="ncp">미리보기 <span class="chip" style="background:${q.bg};color:${q.fg}">${esc(nm)}</span></div>`;
+}
+document.addEventListener('input', e => { if (e.target.id === 'dlgIn') { const pv = document.querySelector('.ncp .chip'); if (pv) pv.textContent = e.target.value.trim() || '새 카테고리'; } });
 
 /* ================= 상세 열고 닫기 ================= */
 function openTodo(id) {

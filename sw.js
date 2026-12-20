@@ -1,5 +1,5 @@
 // 하연이의 하루 조각 — 새 버전 · 오프라인용 서비스 워커
-const CACHE = 'hayeon-planner-new-v6';
+const CACHE = 'hayeon-planner-new-v7';
 const FILES = ['./', './index.html', './firebase-bundle.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
