@@ -335,6 +335,7 @@ html.m:not(.mini) .detail.open~.toast,html.m .detail.open+.toast{bottom:150px}
 .tp button.on,.tp button:hover{background:var(--acc);color:var(--on)}
 .tp .qk{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
 .tp .qk button{height:36px;padding:0 10px;background:var(--card);border:1px solid var(--line);font-weight:500;font-size:13px}
+.tp .qk button:hover{background:var(--soft);color:var(--text)}
 .mask{position:fixed;inset:0;background:rgba(40,30,25,.35);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
 .mask.on{display:flex}
 .dlg{background:var(--card);border-radius:18px;padding:22px 20px 18px;width:min(380px,100%);box-shadow:0 12px 40px rgba(0,0,0,.18);text-align:center}
@@ -994,14 +995,21 @@ let sheetEl = null;
 function drawSheet(doneAll) {
   if (!mfOpen || !isM()) { if (sheetEl) { sheetEl.remove(); sheetEl = null; } return; }
   if (doneAll === undefined) doneAll = D.todos.filter(t => t.completed).length;
-  if (!sheetEl) { sheetEl = document.createElement('div'); document.body.appendChild(sheetEl); }
+  if (!sheetEl) {
+    sheetEl = document.createElement('div'); document.body.appendChild(sheetEl);
+    // 아래로 쓸어내리면 닫혀요
+    let y0 = null, dy = 0;
+    sheetEl.addEventListener('touchstart', e => { const s = e.target.closest('.sheet'); if (!s || s.scrollTop > 0) { y0 = null; return; } y0 = e.touches[0].clientY; dy = 0; s.style.transition = 'none'; }, { passive: true });
+    sheetEl.addEventListener('touchmove', e => { if (y0 === null) return; const s = sheetEl.querySelector('.sheet'); dy = Math.max(0, e.touches[0].clientY - y0); if (s) s.style.transform = `translateY(${dy}px)`; if (dy > 4 && e.cancelable) e.preventDefault(); }, { passive: false });
+    sheetEl.addEventListener('touchend', () => { if (y0 === null) return; const s = sheetEl.querySelector('.sheet'); y0 = null; if (!s) return; s.style.transition = 'transform .2s'; if (dy > 80) { s.style.transform = 'translateY(100%)'; setTimeout(closeSheet, 150); } else s.style.transform = ''; });
+  }
   const st = [['all', '전체'], ['active', '진행 중'], ['done', '완료']];
   sheetEl.innerHTML = `<div class="sheetbg" data-mfclose="1"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="필터">
     <span class="grab" aria-hidden="true"></span>
     <div class="sh"><b>필터</b><button type="button" data-mfreset="1">처음대로</button></div>
     ${mini ? '' : `<div><div class="sl">완료 여부</div><div class="seg">${st.map(([k, l]) => `<button type="button" data-st="${k}" class="${statusF === k ? 'on' : ''}" aria-pressed="${statusF === k}">${l}</button>`).join('')}</div></div>`}
     <div><div class="sl">카테고리 · 여러 개 고를 수 있어요</div><div class="cg"><button type="button" data-catm="" class="${!catSel.size ? 'on' : ''}" aria-pressed="${!catSel.size}">모든 카테고리</button>${D.cats.map(c => { const on = catSel.has(c.id), k = catOf(c.id); return `<button type="button" data-catm="${c.id}" class="${on ? 'on' : ''}" aria-pressed="${on}"><span class="dot" style="background:${k.dot}"></span>${esc(c.name)}</button>`; }).join('')}</div></div>
-    <div class="ft">${mini ? '' : `<button type="button" class="clr" data-clrdone="1" ${doneAll ? '' : 'disabled'}>완료 항목 지우기${doneAll ? ` (${doneAll})` : ''}</button>`}<button type="button" class="btn" data-mfclose="1">${visible().length}개 보기</button></div>
+    <div class="ft">${mini ? '' : `<button type="button" class="clr" data-clrdone="1" ${doneAll ? '' : 'disabled'}>완료 항목 지우기${doneAll ? ` (${doneAll})` : ''}</button>`}<button type="button" class="btn" data-mfclose="1">적용하기</button></div>
   </div>`;
 }
 /* ================= 알림 창 ================= */
@@ -1037,7 +1045,7 @@ function toggleNoti() {
 let toastFn = null, toastT = 0;
 function toast(msg, label, fn) {
   $('toastMsg').textContent = msg; $('toastAct').style.display = fn ? '' : 'none'; $('toastAct').textContent = label || '되돌리기'; toastFn = fn || null;
-  $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), fn ? 7000 : 2600);
+  $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), fn ? 3000 : 2200);
 }
 $('toastAct').onclick = () => { const f = toastFn; $('toast').classList.remove('on'); f && f(); };
 let dlgFns = [];
@@ -1089,7 +1097,8 @@ function closeTodo() {
   if (isM() && history.state && history.state.detail) { history.back(); return; }
   cur = null; render();
 }
-addEventListener('popstate', () => { if (cur && isM()) { cur = null; render(); } });
+function closeSheet() { if (!mfOpen) return; if (history.state && history.state.sheet) { history.back(); return; } mfOpen = false; renderHead(); }
+addEventListener('popstate', () => { if (mfOpen) { mfOpen = false; renderHead(); return; } if (cur && isM()) { cur = null; render(); } });
 
 /* ================= 누르기 ================= */
 document.addEventListener('click', e => {
@@ -1108,7 +1117,7 @@ document.addEventListener('click', e => {
   }
   if (ds.st) { statusF = ds.st; renderHead(); renderList(); return; }
   if (ds.clrdone) {
-    if (mfOpen) { mfOpen = false; renderHead(); }
+    if (mfOpen) closeSheet();
     const L = D.todos.filter(t => t.completed);
     if (!L.length) return;
     const nc = D.comments.filter(c => L.some(t => t.id === c.todoId)).length;
@@ -1150,14 +1159,14 @@ document.addEventListener('click', e => {
     const t = D.todos.find(x => x.id === ds.ck);
     const done = !t.completed;
     saveTodo(t, { completed: done, doneAt: done ? today() : '' });
-    if (done) toast(`'${t.text}' 끝! 🎉`, '되돌리기', () => saveTodo(t, { completed: false, doneAt: '' }));
+    if (done) toast(`'${t.text}' 끝! 🎉`);
     return;
   }
   if (ds.view) { view = ds.view; showDone = false; if (view === 'range') { rS = today(); rE = null; rFresh = true; } else $('addDate').value = view === 'undated' ? '' : today(); if (cur && isM()) closeTodo(); render(); scrollTo({ top: 0 }); return; }
   if (ds.cat !== undefined) { const only = catSel.size === 1 && catSel.has(ds.cat); catSel = new Set(ds.cat && !only ? [ds.cat] : []); if (view === 'settings') view = 'today'; if (oneCat()) $('addCat').value = oneCat(); render(); return; }
   if (ds.catm !== undefined) { if (!ds.catm) catSel.clear(); else if (catSel.has(ds.catm)) catSel.delete(ds.catm); else catSel.add(ds.catm); if (view === 'settings') view = 'today'; if (oneCat()) $('addCat').value = oneCat(); render(); return; }
-  if (ds.mf) { mfOpen = !mfOpen; renderHead(); return; }
-  if (ds.mfclose) { mfOpen = false; renderHead(); return; }
+  if (ds.mf) { if (mfOpen) { closeSheet(); return; } mfOpen = true; try { history.pushState({ sheet: 1 }, ''); } catch (err) {} renderHead(); return; }
+  if (ds.mfclose) { closeSheet(); return; }
   if (ds.mfreset) { statusF = 'all'; catSel.clear(); render(); return; }
   if (ds.ddtoggle) { ddOpen = !ddOpen; renderHead(); return; }
   if (ds.ddall) { catSel.clear(); render(); return; }
@@ -1226,7 +1235,9 @@ document.addEventListener('change', e => {
   if (e.target.dataset.cname) { const c = D.cats.find(x => x.id === e.target.dataset.cname), v = e.target.value.trim(); if (c && v && v !== c.name) { c.name = v; saveCats(); } return; }
   if (id === 'photo') {
     const f = e.target.files[0]; if (!f) return;
-    const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'); const s = Math.min(img.width, img.height); g.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 96, 96); D.profiles = { ...D.profiles, [me]: { ...(D.profiles[me] || {}), photo: c.toDataURL('image/jpeg', .8) } }; saveProfiles(); render(); URL.revokeObjectURL(img.src); };
+    const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'); const s = Math.min(img.width, img.height); g.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 96, 96); D.profiles = { ...D.profiles, [me]: { ...(D.profiles[me] || {}), photo: c.toDataURL('image/jpeg', .8) } }; saveProfiles(); render(); toast('프로필 사진을 넣었어요 📷'); URL.revokeObjectURL(img.src); };
+    img.onerror = () => { toast('이 사진은 넣을 수 없어요. 다른 사진(JPG · PNG)을 골라 주세요'); URL.revokeObjectURL(img.src); };
+    e.target.value = '';
     img.src = URL.createObjectURL(f); return;
   }
   if (id === 'restoreFile') { restore(e.target.files[0]); e.target.value = ''; return; }
@@ -1351,7 +1362,7 @@ document.addEventListener('pointerdown', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'ceText' && !e.isComposing) { e.preventDefault(); document.querySelector('[data-savec]')?.click(); return; }
-  if (e.key === 'Escape') { if ($('mask').classList.contains('on')) { const f0 = dlgFns[0]; closeAsk(); f0 && f0(); } else if (mfOpen) { mfOpen = false; renderHead(); } else if (np) { np.remove(); np = null; } else if (editC) { editC = null; renderDetail(true); } else if (tp) closeTp(); else if (cur) closeTodo(); }
+  if (e.key === 'Escape') { if ($('mask').classList.contains('on')) { const f0 = dlgFns[0]; closeAsk(); f0 && f0(); } else if (mfOpen) closeSheet(); else if (np) { np.remove(); np = null; } else if (editC) { editC = null; renderDetail(true); } else if (tp) closeTp(); else if (cur) closeTodo(); }
 });
 addEventListener('resize', () => { placeTp(); layout(); });
 
@@ -1389,7 +1400,19 @@ function layout(force) {
   apply(); setTimeout(apply, 150); setTimeout(apply, 600);
   let t = 0; setTimeout(() => addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (mini) try { localStorage.setItem(KEY, JSON.stringify({ w: outerWidth, h: outerHeight })); } catch (e) {} }, 500); }), 1000);
 })();
-setInterval(() => { if (!dragging && !document.activeElement?.closest?.('#detail,#addForm')) render(); }, 60000); // 날짜가 바뀌면 자동으로
+let lastDay = today();
+function dayTick() {
+  const d = today();
+  if (d !== lastDay) {
+    // 날짜가 바뀌면 추가 칸 날짜도 오늘로 (날짜 미정 화면이나 일부러 다른 날을 고른 경우는 그대로)
+    if ($('addDate').value === lastDay) $('addDate').value = d;
+    if (calMonth === lastDay.slice(0, 7)) calMonth = d.slice(0, 7);
+    lastDay = d; render(); return;
+  }
+  if (!dragging && !document.activeElement?.closest?.('#detail,#addForm')) render();
+}
+setInterval(dayTick, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) dayTick(); });
 
 /* ================= 시작 ================= */
 $('addDate').value = today();
