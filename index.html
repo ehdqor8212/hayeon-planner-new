@@ -178,24 +178,6 @@ body.isdrag,body.isdrag *{cursor:grabbing!important;user-select:none}
 html.boxdark .mv button{color:rgba(255,255,255,.6)}
 html.boxdark .row[style*="--rowbg"] .mv button{color:#A89C92}
 html.m .row .mv{grid-area:g}
-.sp{border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;font-size:12px;font-weight:600;padding:2px 8px;white-space:nowrap;flex:none;min-height:24px}
-.sp.all{color:#2F7A5B;border-color:#BFE6D0;background:#EFFAF4}
-.sp:hover{color:var(--text)}
-.srows{padding:2px 4px 8px 44px;border-bottom:1px solid var(--line);background:var(--rowbg,transparent);color:var(--rowtx,inherit);display:flex;flex-direction:column;gap:2px}
-.srow{display:flex;align-items:center;gap:10px;min-height:34px;cursor:pointer;font-size:14px;border-radius:8px;padding:0 6px}
-.srow:hover{background:rgba(0,0,0,.035)}
-.srow .stt{flex:1;min-width:0}
-.srow.done .stt{text-decoration:line-through;opacity:.55}
-.sck{width:20px;height:20px;border-radius:6px;border:1.5px solid #CDBFB3;background:var(--card);display:flex;align-items:center;justify-content:center;padding:0;color:#fff;flex:none}
-.srow.done .sck,.sitem.done .sck{background:var(--done);border-color:var(--done)}
-.smore{align-self:flex-start;border:0;background:transparent;color:var(--sub);font-size:12.5px;padding:4px 6px 2px 36px;min-height:28px;border-radius:8px}
-.smore:hover{color:var(--text);text-decoration:underline}
-.sdue{font-size:12px;color:var(--sub);white-space:nowrap}
-.sdue.inh{opacity:.6}
-.shint{margin:2px 2px 0;font-size:12.5px;color:var(--sub)}
-.sdue.red{color:var(--red);font-weight:700}
-html.m .srows{padding-left:36px}
-html.boxdark .srows[style*="--rowbg"]{--text:#3D3631;--sub:#6E645B;--red:#C24A3A;color:#3D3631}
 .rdel{width:34px;height:40px;border:0;background:transparent;border-radius:8px;color:#CBBFB5;display:flex;align-items:center;justify-content:center;padding:0}
 .rdel:hover{color:var(--red);background:rgba(194,74,58,.08)}
 html.boxdark .rdel{color:rgba(255,255,255,.45)}
@@ -226,19 +208,6 @@ html.boxdark .row[style*="--rowbg"] .rdel{color:#B8AAA0}
 .tcol label input{position:absolute;inset:-8px;width:44px;height:44px;opacity:0;cursor:pointer}
 .dacts{display:flex;gap:8px;flex-wrap:wrap}
 .dacts .btn{flex:1}
-.subsec{padding:14px 18px 16px;border-bottom:8px solid var(--soft);display:flex;flex-direction:column;gap:6px}
-.sh2{font-weight:700;font-size:14px;margin-bottom:2px}.sh2 small{font-weight:600;color:var(--sub);margin-left:4px}
-.sitem{display:flex;align-items:center;gap:8px}
-.sitem .sin{flex:1;min-width:0;height:38px;border:1px solid transparent;border-radius:8px;padding:0 8px;background:transparent;font-size:15px}
-.sitem .sin:hover,.sitem .sin:focus{border-color:var(--line);background:var(--soft)}
-.sitem.done .sin{text-decoration:line-through;opacity:.55}
-.sitem .sdate{height:36px;font-size:13px;padding:0 6px;width:140px;flex:none}
-.sx{width:32px;height:32px;border:0;background:transparent;color:var(--sub);font-size:18px;border-radius:8px;flex:none}
-.sx:hover{color:var(--red);background:var(--redbg)}
-.sadd{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
-.sadd #subText{flex:1 1 100%;min-width:0;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:15px;background:var(--card)}
-.sadd .field{flex:1;font-size:13px}
-html.m .sitem .sdate{width:122px}
 .cms{padding:16px 18px 24px;display:flex;flex-direction:column;gap:14px}
 .c{display:flex;gap:10px}
 .c .h{font-size:12px;color:var(--sub)}.c .h b{color:var(--text)}
@@ -486,7 +455,6 @@ const tsMs = v => v && v.toMillis ? v.toMillis() : (typeof v === 'number' ? v : 
 const PLANNER_ID = 'hayeon';
 const FIREBASE_CONFIG = { apiKey: "AIzaSyC-1SK2Z50rqvF0P7neXNWpml8uUHsV8yI", authDomain: "hayeon-planner.firebaseapp.com", projectId: "hayeon-planner", storageBucket: "hayeon-planner.firebasestorage.app", messagingSenderId: "697588793217", appId: "1:697588793217:web:418b6b927e1861d64b3280" };
 const HASH_SALT = 'hayeon-planner:';
-const VAPID_PUBLIC = 'BOYidJTgUPbJNlE4V7Az77wqXM97FyEF-XYxkgexmydB4ks8w5Xj7MF4-38w7mqTO5Y_WCsqXM2AoEhfBlyhEu0';
 const LABEL_BY_HASH = {
   'ad765574873faecd25259188aa05a951f1191ffb5f7ff5bf74617e81a61bd259': '이모',
   '87251d903ddf5a322c4685d86ad96c466bb4f9cb54395c28748f4362c1241614': '하연',
@@ -545,7 +513,7 @@ function customTheme(hex) {
 }
 
 /* ================= 상태 ================= */
-const D = { subs: [], todos: [], raw: new Map(), cats: DEFAULT_CATEGORIES, comments: [], seen: {}, nRead: { all: 0, ids: {} }, bset: null, profiles: DEF_PROFILES, liveTheme: null };
+const D = { todos: [], raw: new Map(), cats: DEFAULT_CATEGORIES, comments: [], seen: {}, nRead: { all: 0, ids: {} }, bset: null, profiles: DEF_PROFILES, liveTheme: null };
 try { const c = JSON.parse(localStorage.getItem('hayeonB_theme')); if (c) D.bset = c; } catch (e) {}
 const STARTED = Date.now() - 30000;
 let me = '', myEmail = '', user = null, db = null, ready = { todos: false, meta: false, comments: false };
@@ -606,22 +574,15 @@ function avHTML(name, size) {
 
 /* ================= 계산 ================= */
 const commentsOf = id => D.comments.filter(c => c.todoId === id);
-const subsOf = id => D.subs.filter(s => s.todoId === id).sort((a, b) => a.order - b.order);
-/* 하위 할 일 날짜까지 보고 '가장 가까운 마감' */
-const effDue = t => { let d = t.dueDate || ''; if (!t.completed) for (const s of D.subs) if (s.todoId === t.id && !s.done && s.dueDate && (!d || s.dueDate < d)) d = s.dueDate; return d; };
-const subDueTx = (s, t) => { const dd = s.dueDate || (t && t.dueDate) || ''; if (!dd) return ''; const k = diff(today(), dd); if (k < 0 && !s.done) return `<span class="sdue red">⚠ ${k === -1 ? '어제' : (-k) + '일 전'}</span>`; return `<span class="sdue">${k === 0 ? '오늘' : k === 1 ? '내일' : mdS(dd)}</span>`; };
-let fold = new Set(); try { fold = new Set(JSON.parse(localStorage.getItem('hayeonB_fold') || '[]')); } catch (e) {}
-const saveFold = () => { try { localStorage.setItem('hayeonB_fold', JSON.stringify([...fold])); } catch (e) {} };
 const unread = id => { const seen = D.seen[id] || 0; return commentsOf(id).filter(c => c.email !== myEmail && (c.at || 0) > seen).length; };
-const isOver = t => { const e = effDue(t); return !t.completed && !!e && e < today(); };
+const isOver = t => !t.completed && t.dueDate && t.dueDate < today();
 const doneToday = t => t.completed && t.doneAt === today();
 function groupOf(t) {
   const d = today();
   if (t.completed && !doneToday(t)) return 'z';
   if (isOver(t)) return 'a';
-  const e = effDue(t);
-  if (!e) return 'f';
-  const k = diff(d, e);
+  if (!t.dueDate) return 'f';
+  const k = diff(d, t.dueDate);
   if (k <= 0) return 'b';
   if (k === 1) return 'c';
   if (k <= 7) return 'd';
@@ -638,22 +599,16 @@ function visible() {
   if (!mini && statusF === 'active') L = L.filter(t => !t.completed);
   if (!mini && statusF === 'done') L = L.filter(t => t.completed);
   if (mini) return L.filter(t => MINI_G.includes(groupOf(t)));
-  if (view === 'today') L = L.filter(t => (['a', 'b'].includes(groupOf(t)) && effDue(t)) || (statusF === 'done' && t.completed && t.doneAt === today() && t.dueDate));
-  else if (view === 'undated') L = L.filter(t => !effDue(t));
+  if (view === 'today') L = L.filter(t => (['a', 'b'].includes(groupOf(t)) && t.dueDate) || (statusF === 'done' && t.completed && t.doneAt === today() && t.dueDate));
+  else if (view === 'undated') L = L.filter(t => !t.dueDate);
   else if (view === 'week') L = L.filter(t => ['a', 'b', 'c', 'd'].includes(groupOf(t)));
-  else if (view === 'range') { L = L.filter(t => rangeDay(t)); }
+  else if (view === 'range') { const a = rS, b = rE || rS; L = L.filter(t => t.dueDate && t.dueDate >= a && t.dueDate <= b); }
   return L;
-}
-function rangeDay(t) {
-  const a = rS, b = rE || rS; if (!a) return '';
-  if (t.dueDate && t.dueDate >= a && t.dueDate <= b) return t.dueDate;
-  const ds = subsOf(t.id).filter(s => s.dueDate && s.dueDate >= a && s.dueDate <= b).map(s => s.dueDate).sort();
-  return ds[0] || '';
 }
 /* 같은 묶음 안에서는 끌어서 정한 순서대로. 여러 날짜가 섞인 묶음은 날짜끼리 먼저 */
 const byDue = g => ['d', 'e', 'z'].includes(g);
-const sortIn = g => (x, y) => (x.completed - y.completed) || (byDue(g) ? (effDue(x) || '9').localeCompare(effDue(y) || '9') : 0) || (x.order - y.order);
-const dragKey = (t, g) => (t.completed ? 1 : 0) + '|' + (byDue(g) ? effDue(t) : '');
+const sortIn = g => (x, y) => (x.completed - y.completed) || (byDue(g) ? (x.dueDate || '9').localeCompare(y.dueDate || '9') : 0) || (x.order - y.order);
+const dragKey = (t, g) => (t.completed ? 1 : 0) + '|' + (byDue(g) ? t.dueDate : '');
 
 /* 알림: 다른 가족이 추가 · 완료 · 댓글 */
 function notis() {
@@ -671,7 +626,6 @@ const unreadN = () => notis().filter(e => !isRead(e)).length;
 /* ================= Firebase 쓰기 ================= */
 const F = () => window.FB;
 const todoRef = id => F().doc(F().collection(db, 'planners', PLANNER_ID, 'todos'), id);
-const subRef = id => F().doc(F().collection(db, 'planners', PLANNER_ID, 'subs'), id);
 const cmRef = id => F().doc(F().collection(db, 'planners', PLANNER_ID, 'comments'), id);
 function commit(fill, failMsg) {
   if (!db) return;
@@ -695,64 +649,31 @@ function addTodo(o) {
   render();
 }
 function deleteTodo(t) {
-  const raw = { ...(D.raw.get(t.id) || {}) }, cs = commentsOf(t.id).map(c => ({ ...c })), ss = subsOf(t.id).map(s => ({ ...s }));
-  D.todos = D.todos.filter(x => x.id !== t.id); D.comments = D.comments.filter(c => c.todoId !== t.id); D.subs = D.subs.filter(s => s.todoId !== t.id);
-  commit(b => { b.delete(todoRef(t.id)); cs.forEach(c => b.delete(cmRef(c.id))); ss.forEach(s => b.delete(subRef(s.id))); });
+  const raw = { ...(D.raw.get(t.id) || {}) }, cs = commentsOf(t.id).map(c => ({ ...c }));
+  D.todos = D.todos.filter(x => x.id !== t.id); D.comments = D.comments.filter(c => c.todoId !== t.id);
+  commit(b => { b.delete(todoRef(t.id)); cs.forEach(c => b.delete(cmRef(c.id))); });
   render();
   toast('할 일을 지웠어요', '되돌리기', () => {
     if (!D.todos.some(x => x.id === t.id)) { D.todos.push({ ...t }); D.todos.sort((a, b) => a.order - b.order); }
     cs.forEach(c => { if (!D.comments.some(x => x.id === c.id)) D.comments.push(c); });
-    ss.forEach(s => { if (!D.subs.some(x => x.id === s.id)) D.subs.push(s); });
-    commit(b => { ss.forEach(s => b.set(subRef(s.id), subRaw(s))); b.set(todoRef(t.id), { ...raw, ...stamp() }); cs.forEach(c => b.set(cmRef(c.id), { todoId: c.todoId, text: c.text, by: c.rawBy || c.by, email: c.email, clientAt: c.at || Date.now(), createdAt: new Date(c.at || Date.now()) })); });
+    commit(b => { b.set(todoRef(t.id), { ...raw, ...stamp() }); cs.forEach(c => b.set(cmRef(c.id), { todoId: c.todoId, text: c.text, by: c.rawBy || c.by, email: c.email, clientAt: c.at || Date.now(), createdAt: new Date(c.at || Date.now()) })); });
     render();
   });
 }
 function clearDone(L) {
   const ids = new Set(L.map(t => t.id));
-  const raws = L.map(t => ({ t: { ...t }, raw: { ...(D.raw.get(t.id) || {}) } })), cs = D.comments.filter(c => ids.has(c.todoId)).map(c => ({ ...c })), ss = D.subs.filter(s => ids.has(s.todoId)).map(s => ({ ...s }));
+  const raws = L.map(t => ({ t: { ...t }, raw: { ...(D.raw.get(t.id) || {}) } })), cs = D.comments.filter(c => ids.has(c.todoId)).map(c => ({ ...c }));
   if (cur && ids.has(cur)) { closeTodo(); cur = null; }
-  D.todos = D.todos.filter(t => !ids.has(t.id)); D.comments = D.comments.filter(c => !ids.has(c.todoId)); D.subs = D.subs.filter(s => !ids.has(s.todoId));
-  commit(b => { L.forEach(t => b.delete(todoRef(t.id))); cs.forEach(c => b.delete(cmRef(c.id))); ss.forEach(s => b.delete(subRef(s.id))); });
+  D.todos = D.todos.filter(t => !ids.has(t.id)); D.comments = D.comments.filter(c => !ids.has(c.todoId));
+  commit(b => { L.forEach(t => b.delete(todoRef(t.id))); cs.forEach(c => b.delete(cmRef(c.id))); });
   render();
   toast(`완료 항목 ${L.length}개를 지웠어요`, '되돌리기', () => {
     raws.forEach(({ t }) => { if (!D.todos.some(x => x.id === t.id)) D.todos.push(t); }); D.todos.sort((a, b) => a.order - b.order);
     cs.forEach(c => { if (!D.comments.some(x => x.id === c.id)) D.comments.push(c); });
-    ss.forEach(s => { if (!D.subs.some(x => x.id === s.id)) D.subs.push(s); });
-    commit(b => { ss.forEach(s => b.set(subRef(s.id), subRaw(s))); raws.forEach(({ t, raw }) => b.set(todoRef(t.id), { ...raw, ...stamp() })); cs.forEach(c => b.set(cmRef(c.id), { todoId: c.todoId, text: c.text, by: c.rawBy || c.by, email: c.email, clientAt: c.at || Date.now(), createdAt: new Date(c.at || Date.now()) })); });
+    commit(b => { raws.forEach(({ t, raw }) => b.set(todoRef(t.id), { ...raw, ...stamp() })); cs.forEach(c => b.set(cmRef(c.id), { todoId: c.todoId, text: c.text, by: c.rawBy || c.by, email: c.email, clientAt: c.at || Date.now(), createdAt: new Date(c.at || Date.now()) })); });
     render();
   });
 }
-function confirmLate(pid, date, ok, cancel) {
-  const p = D.todos.find(t => t.id === pid);
-  if (!p || !p.dueDate || !date || date <= p.dueDate) { ok(); return; }
-  ask('하위 할 일 마감이 더 늦어요', `'${p.text}' 마감은 ${md(p.dueDate)}인데\n이 하위 할 일은 ${md(date)}까지로 정하려고 해요.\n그래도 이 날짜로 정할까요?`,
-    [{ label: '취소', style: 'ghost', fn: cancel }, { label: '그래도 정하기', fn: ok }]);
-}
-function addSub(pid, text, dueDate) {
-  text = text.trim(); if (!text) return;
-  const ss = subsOf(pid), id = 's' + Date.now() + Math.random().toString(36).slice(2, 6);
-  const doc = { todoId: pid, text, done: false, doneAt: '', dueDate: dueDate || '', order: ss.length ? Math.max(...ss.map(s => s.order)) + 1 : 0, createdAt: Date.now() };
-  D.subs.push({ id, ...doc });
-  commit(b => b.set(subRef(id), doc));
-  const p = D.todos.find(t => t.id === pid); if (p && p.completed) saveTodo(p, { completed: false, doneAt: '' });
-  render();
-}
-function toggleSub(sid) {
-  const s = D.subs.find(x => x.id === sid); if (!s) return;
-  s.done = !s.done; s.doneAt = s.done ? today() : '';
-  commit(b => b.update(subRef(sid), { done: s.done, doneAt: s.doneAt }));
-  const p = D.todos.find(t => t.id === s.todoId), all = subsOf(s.todoId);
-  if (p && s.done && !p.completed && all.every(x => x.done)) { saveTodo(p, { completed: true, doneAt: today() }); toast(`하위 할 일을 모두 끝내서 '${p.text}'도 완료했어요 🎉`); }
-  else if (p && !s.done && p.completed) saveTodo(p, { completed: false, doneAt: '' });
-  render();
-}
-function deleteSub(sid) {
-  const s = D.subs.find(x => x.id === sid); if (!s) return;
-  const raw = { ...s }; delete raw.id;
-  D.subs = D.subs.filter(x => x.id !== sid); commit(b => b.delete(subRef(sid))); render();
-  toast('하위 할 일을 지웠어요', '되돌리기', () => { if (!D.subs.some(x => x.id === sid)) D.subs.push(s); commit(b => b.set(subRef(sid), raw)); render(); });
-}
-const subRaw = s => { const r = { ...s }; delete r.id; return r; };
 function reorder(ids) {
   const L = [...D.todos].sort((a, b) => a.order - b.order);
   const pos = ids.map(id => L.findIndex(t => t.id === id)).sort((a, b) => a - b);
@@ -855,7 +776,6 @@ function start() {
     const P = ['planners', PLANNER_ID], err = e => { console.error(e); if (e && e.code === 'permission-denied') showGate('denied'); };
     unsubs.push(FB.onSnapshot(FB.query(FB.collection(db, ...P, 'todos'), FB.orderBy('order')), { includeMetadataChanges: true }, s => { setSync(s.metadata); if (s.docChanges().length || !ready.todos) applyTodos(s); }, err));
     unsubs.push(FB.onSnapshot(FB.collection(db, ...P, 'comments'), applyComments, err));
-    unsubs.push(FB.onSnapshot(FB.collection(db, ...P, 'subs'), s => { const L = []; s.forEach(d => { const v = d.data(); L.push({ id: d.id, todoId: v.todoId, text: v.text || '', done: !!v.done, doneAt: v.doneAt || '', dueDate: v.dueDate || '', order: typeof v.order === 'number' ? v.order : 0, createdAt: v.createdAt || 0 }); }); D.subs = L; render(); }, err));
     unsubs.push(FB.onSnapshot(FB.doc(db, ...P), applyMeta, err));
     unsubs.push(FB.onSnapshot(FB.doc(db, ...P, 'reads', u.uid), s => { if (!s.exists()) return; const r = (s.data() || {}).seen || {}; let ch = false; for (const k in r) if ((r[k] || 0) > (D.seen[k] || 0)) { D.seen[k] = r[k]; ch = true; } if (ch) render(); }, e => console.warn(e)));
     if (0) unsubs.push(FB.onSnapshot(FB.doc(db, ...P, 'notiReads', u.uid), s => { if (!s.exists()) { if (!s.metadata.fromCache && !D.nRead.all) { D.nRead.all = Date.now() - 864e5; saveNRead(); render(); } return; } { const v = s.data(); D.nRead = { all: Math.max(D.nRead.all || 0, v.all || 0), ids: { ...(v.ids || {}), ...(D.nRead.ids || {}) } }; render(); } }, e => console.warn(e)));
@@ -885,34 +805,25 @@ function showGate(mode) {
 /* ================= 그리기 ================= */
 const ckSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 const bubble = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`;
-const overText = t => { const k = diff(today(), effDue(t)); return k === -1 ? '어제' : (-k) + '일 전'; };
-const subAll = new Set();
-function rowHTML(t, g, day) {
+const overText = t => { const k = diff(today(), t.dueDate); return k === -1 ? '어제' : (-k) + '일 전'; };
+function rowHTML(t, g) {
   const u = unread(t.id), n = commentsOf(t.id).length, over = isOver(t);
   const cmHTML = u ? `<span class="cm un" aria-label="새 댓글 ${u}개">${bubble}${u}</span>` : (n ? `<span class="cm" aria-label="댓글 ${n}개">${bubble}${n}</span>` : '');
-  const subs = subsOf(t.id), sd = subs.filter(s => s.done).length, open = subs.length && !fold.has(t.id);
-  const showDate = t.dueDate && (['d', 'e', 'z'].includes(g) || (subs.length && effDue(t) !== t.dueDate && !over));
-  /* 하위 할 일 날짜 때문에 앞당겨 보이는 경우: 그날(과 밀린) 하위 할 일만 */
-  let shown = subs;
-  if (subs.length && !t.completed && !subAll.has(t.id)) {
-    if (g === 'r' && day && t.dueDate !== day) shown = subs.filter(s => s.dueDate === day || (s.dueDate && s.dueDate < day && !s.done && day === today()));
-    else if (['a', 'b', 'c'].includes(g) && effDue(t) !== t.dueDate) { const lim = g === 'c' ? effDue(t) : today(); shown = subs.filter(s => s.dueDate && s.dueDate <= lim); }
-  }
-  const rest = subs.length - shown.length;
+  const showDate = ['d', 'e', 'z'].includes(g) && t.dueDate;
   const dueTx = over ? `<span class="due red">⚠ ${overText(t)}</span>` : showDate ? `<span class="due">${mdS(t.dueDate)}</span>` : '';
   const rc = rowColor(t);
   const st = (rc.bg ? `--rowbg:${rc.bg};` : '') + (rc.tx ? `--rowtx:${rc.tx};` : '');
   return `<div class="row ${t.completed ? 'done' : ''} ${over ? 'over' : ''} ${cur === t.id ? 'cur' : ''}" data-id="${t.id}" data-key="${esc(dragKey(t, g))}" ${st ? `style="${st}"` : ''}>
     <button type="button" class="ck" data-ck="${t.id}" aria-label="${t.completed ? '완료 취소' : '완료로 표시'}">${t.completed ? ckSvg : ''}</button>
     <span class="dsk">${chipHTML(t.categoryId)}</span>
-    <span class="tl"><span class="mchip">${chipHTML(t.categoryId)}</span><span class="tt">${esc(t.text)}</span>${t.minutes ? `<span class="tm">⏱ ${fmtMin(t.minutes)}</span>` : ''}${subs.length ? `<button type="button" class="sp ${sd === subs.length ? 'all' : ''}" data-stog="${t.id}" aria-expanded="${!!open}" aria-label="하위 할 일 ${subs.length}개 중 ${sd}개 완료, ${open ? '접기' : '펼치기'}">☑ ${sd}/${subs.length} <span aria-hidden="true">${open ? '▴' : '▾'}</span></button>` : ''}</span>
+    <span class="tl"><span class="mchip">${chipHTML(t.categoryId)}</span><span class="tt">${esc(t.text)}</span>${t.minutes ? `<span class="tm">⏱ ${fmtMin(t.minutes)}</span>` : ''}</span>
     <span class="dsk">${cmHTML}</span>
     <span class="dsk right">${dueTx}</span>
     <span class="cmw">${cmHTML}</span>
     <span class="sub">${dueTx}</span>
     <span class="mv"><button type="button" data-mv="-1" data-mid="${t.id}" aria-label="'${esc(t.text)}' 위로" title="위로"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" data-mv="1" data-mid="${t.id}" aria-label="'${esc(t.text)}' 아래로" title="아래로"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>
     <button type="button" class="rdel" data-del="${t.id}" aria-label="'${esc(t.text)}' 삭제" title="삭제"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
-  </div>${open ? `<div class="srows" ${st ? `style="${st}"` : ''}>${shown.map(s => `<div class="srow ${s.done ? 'done' : ''}" data-id="${t.id}"><button type="button" class="sck" data-sck="${s.id}" aria-label="'${esc(s.text)}' ${s.done ? '완료 취소' : '완료로 표시'}">${s.done ? ckSvg : ''}</button><span class="stt">${esc(s.text)}</span>${subDueTx(s, t)}</div>`).join('')}${rest ? `<button type="button" class="smore" data-sall="${t.id}">나머지 하위 할 일 ${rest}개 보기 ▾</button>` : subAll.has(t.id) ? `<button type="button" class="smore" data-sall="${t.id}">이날 할 것만 보기 ▴</button>` : ''}</div>` : ''}`;
+  </div>`;
 }
 function markMv() {
   document.querySelectorAll('#list .grp').forEach(g => {
@@ -924,15 +835,15 @@ function markMv() {
 }
 function renderList() {
   if (dragging) { pendingRender = true; return; }
-  if (view === 'settings' && !mini) { $('list').innerHTML = settingsHTML(); drawSync(); drawPush(); return; }
+  if (view === 'settings' && !mini) { $('list').innerHTML = settingsHTML(); drawSync(); return; }
   const L = visible();
   let html = '';
   if (view === 'range' && !mini) {
     const a = rS, b = rE || rS;
     for (let d = a; d <= b; d = addDays(d, 1)) {
-      const arr = L.filter(t => rangeDay(t) === d).sort(sortIn('r'));
+      const arr = L.filter(t => t.dueDate === d).sort(sortIn('r'));
       if (!arr.length && a !== b) continue;
-      html += `<div class="grp"><div class="gh ${arr.some(isOver) ? 'red' : ''}">${md(d)}${d === today() ? ' · 오늘' : ''} <small>${arr.length}</small></div>${arr.map(t => rowHTML(t, 'r', d)).join('') || '<div class="empty">이 날은 할 일이 없어요</div>'}</div>`;
+      html += `<div class="grp"><div class="gh ${arr.some(isOver) ? 'red' : ''}">${md(d)}${d === today() ? ' · 오늘' : ''} <small>${arr.length}</small></div>${arr.map(t => rowHTML(t, 'r')).join('') || '<div class="empty">이 날은 할 일이 없어요</div>'}</div>`;
     }
     html = `<div class="gh" style="border:0;padding-top:4px"><span>${a === b ? '하루만 골랐어요' : `${md(a)} ~ ${md(b)} · ${diff(a, b) + 1}일`}</span><button type="button" data-clear="1">달력 선택 풀기</button></div>` + (html || '<div class="empty">이 기간에는 할 일이 없어요</div>');
   } else {
@@ -964,7 +875,7 @@ function renderHead() {
   $('stbar').innerHTML = [['all', '전체'], ['active', '진행 중'], ['done', '완료']].map(([k, l]) => `<button type="button" data-st="${k}" class="${statusF === k ? 'on' : ''}" aria-pressed="${statusF === k}">${l}</button>`).join('') + `<div class="catdd"><button type="button" class="ddb ${catSel.size ? 'on' : ''}" data-ddtoggle="1" aria-expanded="${ddOpen}">카테고리: ${catSel.size ? esc(catLabel()) : '전체'} ▾</button>${ddOpen ? `<div class="ddp" role="group" aria-label="카테고리 고르기">${D.cats.map(c => { const k = catOf(c.id); return `<label class="ddi"><input type="checkbox" data-catc="${c.id}" ${catSel.has(c.id) ? 'checked' : ''}><span class="dot" style="background:${k.dot}"></span>${esc(c.name)}<span class="n">${D.todos.filter(t => t.categoryId === c.id && !t.completed).length || ''}</span></label>`; }).join('')}<button type="button" class="ddall" data-ddall="1">모든 카테고리 보기</button></div>` : ''}</div>` + `<button type="button" class="clr" data-clrdone="1" ${doneAll ? '' : 'disabled'}>완료 항목 지우기${doneAll ? ` (${doneAll})` : ''}</button>`;
   $('mcal').style.display = view === 'range' && !set ? 'block' : 'none';
   if (set) return;
-  const base = D.todos.filter(inCat), todayAll = base.filter(t => effDue(t) === d), over = base.filter(isOver);
+  const base = D.todos.filter(inCat), todayAll = base.filter(t => t.dueDate === d), over = base.filter(isOver);
   const doneN = base.filter(doneToday).length, active = [...todayAll.filter(t => !t.completed), ...over];
   const left = active.reduce((s, t) => s + (t.minutes || 0), 0);
   $('sum').innerHTML = `<span>오늘 할 일 ${todayAll.length}개</span>${over.length ? `<span class="r">지난 일 ${over.length}개</span>` : ''}<span>오늘 완료 ${doneN}개</span>`;
@@ -995,7 +906,7 @@ function calHTML() {
   for (let i = 0; i < first; i++) cells += '<span></span>';
   for (let i = 1; i <= days; i++) {
     const s = `${y}-${pad(m)}-${pad(i)}`;
-    const has = D.todos.filter(t => inCat(t) && (t.dueDate === s || D.subs.some(x => x.todoId === t.id && x.dueDate === s)));
+    const has = D.todos.filter(t => t.dueDate === s && inCat(t));
     const mark = has.some(t => !t.completed) ? '<i></i>' : has.length ? '<i class="g"></i>' : '';
     const inR = a && s >= a && s <= b;
     const cls = [s === d ? 'today' : '', inR ? 'in' : '', s === a || s === b ? 'edge' : '', s === a ? 's' : '', s === b ? 'e' : ''].join(' ');
@@ -1006,34 +917,6 @@ function calHTML() {
     <div class="hint" style="padding:8px 0 0;text-align:center">${view === 'range' && rS && !rE ? '끝 날짜를 한 번 더 누르면 그 사이 할 일을 다 보여줘요' : '날짜 하나를 누르고, 다른 날짜를 또 누르면 그 기간이 골라져요'}</div>`;
 }
 function renderCal() { const h = calHTML(); $('calSide').innerHTML = h; $('mcal').innerHTML = h; }
-const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:';
-const devId = () => { let v = ''; try { v = localStorage.getItem('hayeonB_dev') || ''; if (!v) { v = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); localStorage.setItem('hayeonB_dev', v); } } catch (e) { v = 'd0'; } return v; };
-const pushRef = () => F().doc(F().collection(db, 'planners', PLANNER_ID, 'push'), devId());
-async function drawPush() {
-  const box = $('pushBox'); if (!box) return;
-  if (!pushOk()) { box.innerHTML = `<p style="margin:0">이 화면에서는 알림을 켤 수 없어요. 아이폰은 사파리에서 공유 → '홈 화면에 추가'로 만든 앱 아이콘으로 열어야 켤 수 있어요.</p>`; return; }
-  let on = false; try { const r = await navigator.serviceWorker.ready; on = !!(await r.pushManager.getSubscription()) && Notification.permission === 'granted'; } catch (e) {}
-  if (!$('pushBox')) return;
-  $('pushBox').innerHTML = Notification.permission === 'denied' ? `<p style="margin:0">알림이 차단돼 있어요. 휴대폰 설정 → 알림에서 이 앱(또는 브라우저)의 알림을 허용한 뒤 다시 눌러 주세요.</p>`
-    : on ? `<span style="align-self:center;font-weight:700">켜져 있어요 ✅</span><button type="button" class="btn ghost" data-pushoff="1">알림 끄기</button>`
-    : `<button type="button" class="btn" data-pushon="1">🔔 알림 켜기</button>`;
-}
-const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...b].map(c => c.charCodeAt(0))); };
-async function pushOn() {
-  try {
-    const perm = await Notification.requestPermission();
-    if (perm !== 'granted') { toast('알림을 허용해야 받을 수 있어요'); drawPush(); return; }
-    const r = await navigator.serviceWorker.ready;
-    const sub = (await r.pushManager.getSubscription()) || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) });
-    commit(b => b.set(pushRef(), { who: me === '하연' ? 'hayeon' : 'tester', sub: JSON.parse(JSON.stringify(sub)), at: Date.now() }));
-    toast(me === '하연' ? '알림을 켰어요. 저녁 8시쯤 만나요 🔔' : '테스트 알림을 받을 수 있게 켰어요');
-  } catch (e) { console.warn(e); toast('알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요'); }
-  drawPush();
-}
-async function pushOff() {
-  try { const r = await navigator.serviceWorker.ready, s = await r.pushManager.getSubscription(); if (s) await s.unsubscribe(); } catch (e) {}
-  commit(b => b.delete(pushRef())); toast('알림을 껐어요'); drawPush();
-}
 function settingsHTML() {
   const b = D.bset || {}, curTh = b.theme || LIVE_THEME[D.liveTheme] || '크림';
   const sw = Object.entries(THEMES).map(([k, v]) => `<div class="swi"><button type="button" data-th="${k}" class="${k === curTh ? 'on' : ''}" style="background:${v.bg};border:1px solid #DDD5CD" aria-label="${k}"></button><span class="swl">${k}</span></div>`).join('')
@@ -1050,7 +933,6 @@ function settingsHTML() {
     <section><h2>박스 색</h2><p>메뉴 · 목록 · 상세가 올라가는 카드 색이에요. 어두운 색을 고르면 글자가 밝게 바뀌어요.</p><div class="sw" style="gap:6px">${boxSw}</div></section>
     <section><h2>카테고리</h2><p>이름을 고치거나 색을 바꿔요. 지금 쓰는 앱에도 똑같이 반영돼요.</p>${cats}
       <form class="crow" id="catAdd" style="border-top:1px solid var(--line)"><label class="sr" for="catNew">새 카테고리 이름</label><input class="nm" id="catNew" placeholder="새 카테고리" maxlength="10"><button class="btn" type="submit" style="height:36px">추가</button></form></section>
-    <section><h2>🔔 저녁 8시 알림</h2><p>${me === '하연' ? '매일 저녁 8시쯤 오늘 남은 할 일 개수를 알려줘요. 이 기기에서 한 번만 켜 두면 돼요.' : '매일 알림은 하연이 폰에만 가요. 이 기기는 테스트 알림을 받을 때만 켜 둬요.'}</p><div id="pushBox" class="setbtns"></div></section>
     <section><h2>내 프로필 사진</h2><p>오른쪽 위 동그라미에 보이는 사진이에요.</p>${profs}</section>
     <section><h2>백업</h2><p>할 일과 댓글을 파일로 저장해 둬요. 불러오면 지금 없는 할 일만 더해지고, 있는 건 그대로 둬요.</p>
       <div class="setbtns"><button type="button" class="btn ghost" data-backup="1">💾 백업 저장</button><button type="button" class="btn ghost" data-restore="1">📂 불러오기</button></div></section>
@@ -1069,8 +951,7 @@ function renderDetail(force) {
     return;
   }
   // 쓰고 있는 글은 그대로 두기
-  if (!force && document.activeElement && document.activeElement.matches && document.activeElement.matches('.sin,.sdate,#subText,#subDate')) return;
-  const keep = {}; ['cText', 'ceText', 'dText', 'subText', 'subDate'].forEach(id => { const el = $(id); if (el) keep[id] = { v: el.value, f: document.activeElement === el, s: el.selectionStart }; });
+  const keep = {}; ['cText', 'ceText', 'dText'].forEach(id => { const el = $(id); if (el) keep[id] = { v: el.value, f: document.activeElement === el, s: el.selectionStart }; });
   const scTop = $('dscroll') ? $('dscroll').scrollTop : 0;
   const cms = commentsOf(t.id), over = isOver(t);
   const opts = D.cats.map(x => `<option value="${x.id}" ${x.id === t.categoryId ? 'selected' : ''}>${esc(x.name)}</option>`).join('') + '<option value="__new">+ 카테고리 추가하기</option>';
@@ -1091,12 +972,6 @@ function renderDetail(force) {
         <dt>할 일 색</dt><dd><div class="tcol">${colorSw}</div></dd>
       </dl>` : ''}
     </div>
-    <div class="subsec">
-      <div class="sh2">하위 할 일${subsOf(t.id).length ? ` <small>${subsOf(t.id).filter(s => s.done).length}/${subsOf(t.id).length}</small>` : ''}</div>
-      ${subsOf(t.id).map(s => `<div class="sitem ${s.done ? 'done' : ''}"><button type="button" class="sck" data-sck="${s.id}" aria-label="'${esc(s.text)}' ${s.done ? '완료 취소' : '완료로 표시'}">${s.done ? ckSvg : ''}</button><label class="sr" for="sin_${s.id}">하위 할 일 내용</label><input class="sin" id="sin_${s.id}" data-sin="${s.id}" value="${esc(s.text)}"><label class="sr" for="sdt_${s.id}">하위 할 일 날짜</label><input class="sdate field" type="date" id="sdt_${s.id}" data-sdt="${s.id}" value="${s.dueDate || ''}"><button type="button" class="sx" data-sdel="${s.id}" aria-label="'${esc(s.text)}' 지우기" title="지우기">×</button></div>`).join('')}
-      <form class="sadd" id="subForm" autocomplete="off"><label class="sr" for="subText">하위 할 일 추가</label><input id="subText" placeholder="하위 할 일 추가 (예: 읽기)"><label class="sr" for="subDate">날짜</label><input type="date" class="field" id="subDate"><button class="btn" type="submit">추가</button></form>
-      ${t.dueDate ? `<p class="shint">날짜를 비워 두면 큰 일 마감일(${md(t.dueDate)})을 따라가요</p>` : ''}
-    </div>
     <div class="cms">
       <div style="font-weight:700;font-size:14px">댓글 ${cms.length}</div>
       ${cms.map(x => `<div class="c">${avHTML(x.by)}<div><div class="h"><b>${esc(x.by)}</b> · ${x.at ? hm(x.at) : '보내는 중'}${x.edited ? ' · 수정됨' : ''}${x.email === myEmail && editC !== x.id ? `<button type="button" class="x" data-editc="${x.id}">수정</button><button type="button" class="x" data-delc="${x.id}">지우기</button>` : ''}</div>${editC === x.id ? `<div class="cedit"><label class="sr" for="ceText">댓글 고치기</label><input id="ceText" value="${esc(x.text)}"><button type="button" class="btn" data-savec="${x.id}">저장</button><button type="button" class="btn ghost" data-cancelc="1">취소</button></div>` : `<div class="b">${esc(x.text)}</div>`}</div></div>`).join('') || '<div style="color:var(--sub);font-size:14px">아직 댓글이 없어요. 첫 댓글을 남겨 보세요 🌷</div>'}
@@ -1110,7 +985,7 @@ function renderDetail(force) {
   const key = t.id + ':' + cms.length;
   if (lastDetailKey === key || !force) $('dscroll').scrollTop = scTop;
   lastDetailKey = key;
-  for (const id in keep) { const el = $(id); if (el && (keep[id].f || id === 'cText' || id === 'subText' || id === 'subDate')) { if (id !== 'dText' || keep[id].f) el.value = keep[id].v; if (keep[id].f) { el.focus(); try { el.setSelectionRange(keep[id].s, keep[id].s); } catch (e) {} } } }
+  for (const id in keep) { const el = $(id); if (el && (keep[id].f || id === 'cText')) { if (id !== 'dText' || keep[id].f) el.value = keep[id].v; if (keep[id].f) { el.focus(); try { el.setSelectionRange(keep[id].s, keep[id].s); } catch (e) {} } } }
   if (unread(t.id)) markSeen(t.id);
 }
 function render() { renderNav(); renderHead(); renderCal(); renderList(); renderDetail(); }
@@ -1260,12 +1135,6 @@ document.addEventListener('click', e => {
     setTimeout(() => { const nb = document.querySelector(`.row[data-id="${ds.mid}"] [data-mv="${ds.mv}"]`); if (nb && !nb.disabled) nb.focus(); else document.querySelector(`.row[data-id="${ds.mid}"] .mv button:not(:disabled)`)?.focus(); }, 0);
     return;
   }
-  if (ds.stog) { if (fold.has(ds.stog)) fold.delete(ds.stog); else fold.add(ds.stog); saveFold(); renderList(); return; }
-  if (ds.pushon) { pushOn(); return; }
-  if (ds.pushoff) { pushOff(); return; }
-  if (ds.sall) { if (subAll.has(ds.sall)) subAll.delete(ds.sall); else subAll.add(ds.sall); renderList(); return; }
-  if (ds.sck) { e.stopPropagation(); toggleSub(ds.sck); return; }
-  if (ds.sdel) { deleteSub(ds.sdel); return; }
   if (ds.pip) { openFloatingMini(); return; }
   if (ds.mini) { setMini(true); return; }
   if (ds.full) { setMini(false); return; }
@@ -1335,7 +1204,6 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => {
   e.preventDefault();
-  if (e.target.id === 'subForm') { const v = $('subText').value; if (!v.trim()) { $('subText').focus(); return; } const dt = $('subDate').value, pid = cur; confirmLate(pid, dt, () => { addSub(pid, v, dt); if ($('subText')) { $('subText').value = ''; $('subDate').value = ''; } renderDetail(true); setTimeout(() => $('subText')?.focus(), 0); }, () => $('subDate')?.focus()); return; }
   if (e.target.id === 'cform') { sendComment($('cText').value); $('cText').value = ''; return; }
   if (e.target.id === 'catAdd') {
     const n = $('catNew').value.trim(); if (!n) return;
@@ -1361,8 +1229,6 @@ document.addEventListener('change', e => {
   if (e.target.classList.contains('cpick')) { D.bset = { ...(D.bset || {}), theme: '내 색', custom: e.target.value }; applyTheme(); saveBset(); renderList(); return; }
   if (id === 'addCat' && e.target.value === '__new') { const prev = oneCat() || D.cats[0].id; e.target.value = prev; newCategory(cid => { renderNav(); $('addCat').value = cid; }, () => { $('addCat').value = prev; }); return; }
   if (id === 'dCat' && e.target.value === '__new') { const t0 = D.todos.find(x => x.id === cur); e.target.value = t0 ? t0.categoryId : D.cats[0].id; newCategory(cid => { const t1 = D.todos.find(x => x.id === cur); if (t1) saveTodo(t1, { categoryId: cid }); renderDetail(true); }, () => renderDetail(true)); return; }
-  if (e.target.dataset.sin) { const s = D.subs.find(x => x.id === e.target.dataset.sin), v = e.target.value.trim(); if (s && v && v !== s.text) { s.text = v; commit(b => b.update(subRef(s.id), { text: v })); renderList(); } else if (s && !v) e.target.value = s.text; return; }
-  if (e.target.dataset.sdt) { const s = D.subs.find(x => x.id === e.target.dataset.sdt); if (s) { const v = e.target.value, inp = e.target; confirmLate(s.todoId, v, () => { s.dueDate = v; commit(b => b.update(subRef(s.id), { dueDate: v })); render(); renderDetail(true); }, () => { inp.value = s.dueDate || ''; }); } return; }
   if (e.target.dataset.catc) { const id = e.target.dataset.catc; if (e.target.checked) catSel.add(id); else catSel.delete(id); if (oneCat()) $('addCat').value = oneCat(); render(); return; }
   if (e.target.classList.contains('bpick')) { D.bset = { ...(D.bset || {}), box: '내 색', boxCustom: e.target.value }; applyTheme(); saveBset(); renderList(); return; }
   if (e.target.classList.contains('tcpick')) { const t = D.todos.find(x => x.id === cur); if (t) saveTodo(t, { color: e.target.value }); renderDetail(true); return; }
@@ -1390,7 +1256,7 @@ $('q').addEventListener('input', e => { query = e.target.value.trim(); renderLis
 /* ================= 백업 ================= */
 function backup() {
   const todos = [...D.todos].sort((a, b) => a.order - b.order).map(t => ({ id: t.id, text: t.text, categoryId: t.categoryId, dueDate: t.dueDate, minutes: t.minutes, color: t.color, completed: t.completed, doneAt: t.doneAt, createdBy: t.cBy, createdAt: t.cAt }));
-  const data = JSON.stringify({ todos, categories: D.cats, comments: D.comments.map(c => ({ id: c.id, todoId: c.todoId, text: c.text, by: c.by, at: c.at })), subs: D.subs.map(s => ({ ...s })), exportedAt: new Date().toISOString() }, null, 2);
+  const data = JSON.stringify({ todos, categories: D.cats, comments: D.comments.map(c => ({ id: c.id, todoId: c.todoId, text: c.text, by: c.by, at: c.at })), exportedAt: new Date().toISOString() }, null, 2);
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
   a.download = `하연이의하루조각_백업_${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   toast('백업 파일을 저장했어요 💾');
@@ -1402,7 +1268,6 @@ function restore(file) {
     let p; try { p = JSON.parse(r.result); if (!Array.isArray(p.todos)) throw 0; } catch (e) { toast('올바른 백업 파일(.json)이 아니에요'); return; }
     const have = new Set(D.todos.map(t => t.id)), addT = p.todos.filter(t => t && t.id && !have.has(t.id));
     const catIds = new Set(D.cats.map(c => c.id)), addC = (p.categories || []).filter(c => c && c.id && !catIds.has(c.id));
-    const subIds = new Set(D.subs.map(s => s.id)), addS = (p.subs || []).filter(s => s && s.id && !subIds.has(s.id) && (have.has(s.todoId) || addT.some(t => t.id === s.todoId)));
     const cmIds = new Set(D.comments.map(c => c.id)), addM = (p.comments || []).filter(c => c && c.id && !cmIds.has(c.id) && (have.has(c.todoId) || addT.some(t => t.id === c.todoId)));
     if (!addT.length && !addC.length && !addM.length) { ask('더할 내용이 없어요', `백업 파일의 할 일 ${p.todos.length}개가 이미 모두 있어요.`, [{ label: '확인' }]); return; }
     ask('백업을 불러올까요?', `지금 없는 할 일 ${addT.length}개${addM.length ? `, 댓글 ${addM.length}개` : ''}${addC.length ? `, 카테고리 ${addC.length}개` : ''}를 더해요.\n지금 있는 내용은 그대로 둬요.`, [{ label: '취소', style: 'ghost' }, { label: '불러오기', fn: () => {
@@ -1410,7 +1275,6 @@ function restore(file) {
       if (addC.length) D.cats = [...D.cats, ...addC];
       commit(b => {
         addT.forEach(t => b.set(todoRef(t.id), { id: t.id, text: String(t.text || ''), categoryId: t.categoryId || D.cats[0].id, dueDate: t.dueDate || '', minutes: Number(t.minutes) || 0, color: t.color || 'default', completed: !!t.completed, doneAt: t.doneAt || '', order: o++, createdBy: t.createdBy || me, createdByEmail: '', createdAt: t.createdAt || Date.now(), ...stamp() }));
-        addS.forEach(s => b.set(subRef(s.id), { todoId: s.todoId, text: String(s.text || ''), done: !!s.done, doneAt: s.doneAt || '', dueDate: s.dueDate || '', order: Number(s.order) || 0, createdAt: s.createdAt || Date.now() }));
         addM.forEach(c => b.set(cmRef(c.id), { todoId: c.todoId, text: String(c.text || ''), by: c.by || '', email: '', clientAt: c.at || Date.now(), createdAt: new Date(c.at || Date.now()) }));
         if (addC.length) b.set(F().doc(db, 'planners', PLANNER_ID), { categories: D.cats, ...stamp() }, { merge: true });
       });
