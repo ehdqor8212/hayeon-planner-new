@@ -188,7 +188,11 @@ html.m .row .mv{grid-area:g}
 .srow.done .stt{text-decoration:line-through;opacity:.55}
 .sck{width:20px;height:20px;border-radius:6px;border:1.5px solid #CDBFB3;background:var(--card);display:flex;align-items:center;justify-content:center;padding:0;color:#fff;flex:none}
 .srow.done .sck,.sitem.done .sck{background:var(--done);border-color:var(--done)}
+.smore{align-self:flex-start;border:0;background:transparent;color:var(--sub);font-size:12.5px;padding:4px 6px 2px 36px;min-height:28px;border-radius:8px}
+.smore:hover{color:var(--text);text-decoration:underline}
 .sdue{font-size:12px;color:var(--sub);white-space:nowrap}
+.sdue.inh{opacity:.6}
+.shint{margin:2px 2px 0;font-size:12.5px;color:var(--sub)}
 .sdue.red{color:var(--red);font-weight:700}
 html.m .srows{padding-left:36px}
 html.boxdark .srows[style*="--rowbg"]{--text:#3D3631;--sub:#6E645B;--red:#C24A3A;color:#3D3631}
@@ -604,7 +608,7 @@ const commentsOf = id => D.comments.filter(c => c.todoId === id);
 const subsOf = id => D.subs.filter(s => s.todoId === id).sort((a, b) => a.order - b.order);
 /* 하위 할 일 날짜까지 보고 '가장 가까운 마감' */
 const effDue = t => { let d = t.dueDate || ''; if (!t.completed) for (const s of D.subs) if (s.todoId === t.id && !s.done && s.dueDate && (!d || s.dueDate < d)) d = s.dueDate; return d; };
-const subDueTx = s => { if (!s.dueDate) return ''; const k = diff(today(), s.dueDate); if (k < 0 && !s.done) return `<span class="sdue red">⚠ ${k === -1 ? '어제' : (-k) + '일 전'}</span>`; return `<span class="sdue">${k === 0 ? '오늘' : k === 1 ? '내일' : mdS(s.dueDate)}</span>`; };
+const subDueTx = (s, t) => { if (!s.dueDate) { if (!t || !t.dueDate) return ''; const k = diff(today(), t.dueDate); return `<span class="sdue inh" title="날짜를 비워 두면 큰 일 마감일을 따라가요">${k < 0 && !s.done ? '⚠ ' : ''}${k === 0 ? '오늘' : k === 1 ? '내일' : k === -1 ? '어제' : mdS(t.dueDate)} · 큰 일 마감</span>`; } const k = diff(today(), s.dueDate); if (k < 0 && !s.done) return `<span class="sdue red">⚠ ${k === -1 ? '어제' : (-k) + '일 전'}</span>`; return `<span class="sdue">${k === 0 ? '오늘' : k === 1 ? '내일' : mdS(s.dueDate)}</span>`; };
 let fold = new Set(); try { fold = new Set(JSON.parse(localStorage.getItem('hayeonB_fold') || '[]')); } catch (e) {}
 const saveFold = () => { try { localStorage.setItem('hayeonB_fold', JSON.stringify([...fold])); } catch (e) {} };
 const unread = id => { const seen = D.seen[id] || 0; return commentsOf(id).filter(c => c.email !== myEmail && (c.at || 0) > seen).length; };
@@ -716,6 +720,12 @@ function clearDone(L) {
     commit(b => { ss.forEach(s => b.set(subRef(s.id), subRaw(s))); raws.forEach(({ t, raw }) => b.set(todoRef(t.id), { ...raw, ...stamp() })); cs.forEach(c => b.set(cmRef(c.id), { todoId: c.todoId, text: c.text, by: c.rawBy || c.by, email: c.email, clientAt: c.at || Date.now(), createdAt: new Date(c.at || Date.now()) })); });
     render();
   });
+}
+function confirmLate(pid, date, ok, cancel) {
+  const p = D.todos.find(t => t.id === pid);
+  if (!p || !p.dueDate || !date || date <= p.dueDate) { ok(); return; }
+  ask('하위 할 일 마감이 더 늦어요', `'${p.text}' 마감은 ${md(p.dueDate)}인데\n이 하위 할 일은 ${md(date)}까지로 정하려고 해요.\n그래도 이 날짜로 정할까요?`,
+    [{ label: '취소', style: 'ghost', fn: cancel }, { label: '그래도 정하기', fn: ok }]);
 }
 function addSub(pid, text, dueDate) {
   text = text.trim(); if (!text) return;
@@ -875,11 +885,19 @@ function showGate(mode) {
 const ckSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 const bubble = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`;
 const overText = t => { const k = diff(today(), effDue(t)); return k === -1 ? '어제' : (-k) + '일 전'; };
-function rowHTML(t, g) {
+const subAll = new Set();
+function rowHTML(t, g, day) {
   const u = unread(t.id), n = commentsOf(t.id).length, over = isOver(t);
   const cmHTML = u ? `<span class="cm un" aria-label="새 댓글 ${u}개">${bubble}${u}</span>` : (n ? `<span class="cm" aria-label="댓글 ${n}개">${bubble}${n}</span>` : '');
   const subs = subsOf(t.id), sd = subs.filter(s => s.done).length, open = subs.length && !fold.has(t.id);
   const showDate = t.dueDate && (['d', 'e', 'z'].includes(g) || (subs.length && effDue(t) !== t.dueDate && !over));
+  /* 하위 할 일 날짜 때문에 앞당겨 보이는 경우: 그날(과 밀린) 하위 할 일만 */
+  let shown = subs;
+  if (subs.length && !t.completed && !subAll.has(t.id)) {
+    if (g === 'r' && day && t.dueDate !== day) shown = subs.filter(s => s.dueDate === day || (s.dueDate && s.dueDate < day && !s.done && day === today()));
+    else if (['a', 'b', 'c'].includes(g) && effDue(t) !== t.dueDate) { const lim = g === 'c' ? effDue(t) : today(); shown = subs.filter(s => s.dueDate && s.dueDate <= lim); }
+  }
+  const rest = subs.length - shown.length;
   const dueTx = over ? `<span class="due red">⚠ ${overText(t)}</span>` : showDate ? `<span class="due">${mdS(t.dueDate)}</span>` : '';
   const rc = rowColor(t);
   const st = (rc.bg ? `--rowbg:${rc.bg};` : '') + (rc.tx ? `--rowtx:${rc.tx};` : '');
@@ -893,7 +911,7 @@ function rowHTML(t, g) {
     <span class="sub">${dueTx}</span>
     <span class="mv"><button type="button" data-mv="-1" data-mid="${t.id}" aria-label="'${esc(t.text)}' 위로" title="위로"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" data-mv="1" data-mid="${t.id}" aria-label="'${esc(t.text)}' 아래로" title="아래로"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>
     <button type="button" class="rdel" data-del="${t.id}" aria-label="'${esc(t.text)}' 삭제" title="삭제"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
-  </div>${open ? `<div class="srows" ${st ? `style="${st}"` : ''}>${subs.map(s => `<div class="srow ${s.done ? 'done' : ''}" data-id="${t.id}"><button type="button" class="sck" data-sck="${s.id}" aria-label="'${esc(s.text)}' ${s.done ? '완료 취소' : '완료로 표시'}">${s.done ? ckSvg : ''}</button><span class="stt">${esc(s.text)}</span>${subDueTx(s)}</div>`).join('')}</div>` : ''}`;
+  </div>${open ? `<div class="srows" ${st ? `style="${st}"` : ''}>${shown.map(s => `<div class="srow ${s.done ? 'done' : ''}" data-id="${t.id}"><button type="button" class="sck" data-sck="${s.id}" aria-label="'${esc(s.text)}' ${s.done ? '완료 취소' : '완료로 표시'}">${s.done ? ckSvg : ''}</button><span class="stt">${esc(s.text)}</span>${subDueTx(s, t)}</div>`).join('')}${rest ? `<button type="button" class="smore" data-sall="${t.id}">나머지 하위 할 일 ${rest}개 보기 ▾</button>` : subAll.has(t.id) ? `<button type="button" class="smore" data-sall="${t.id}">이날 할 것만 보기 ▴</button>` : ''}</div>` : ''}`;
 }
 function markMv() {
   document.querySelectorAll('#list .grp').forEach(g => {
@@ -913,7 +931,7 @@ function renderList() {
     for (let d = a; d <= b; d = addDays(d, 1)) {
       const arr = L.filter(t => rangeDay(t) === d).sort(sortIn('r'));
       if (!arr.length && a !== b) continue;
-      html += `<div class="grp"><div class="gh ${arr.some(isOver) ? 'red' : ''}">${md(d)}${d === today() ? ' · 오늘' : ''} <small>${arr.length}</small></div>${arr.map(t => rowHTML(t, 'r')).join('') || '<div class="empty">이 날은 할 일이 없어요</div>'}</div>`;
+      html += `<div class="grp"><div class="gh ${arr.some(isOver) ? 'red' : ''}">${md(d)}${d === today() ? ' · 오늘' : ''} <small>${arr.length}</small></div>${arr.map(t => rowHTML(t, 'r', d)).join('') || '<div class="empty">이 날은 할 일이 없어요</div>'}</div>`;
     }
     html = `<div class="gh" style="border:0;padding-top:4px"><span>${a === b ? '하루만 골랐어요' : `${md(a)} ~ ${md(b)} · ${diff(a, b) + 1}일`}</span><button type="button" data-clear="1">달력 선택 풀기</button></div>` + (html || '<div class="empty">이 기간에는 할 일이 없어요</div>');
   } else {
@@ -1022,7 +1040,7 @@ function renderDetail(force) {
   }
   // 쓰고 있는 글은 그대로 두기
   if (!force && document.activeElement && document.activeElement.matches && document.activeElement.matches('.sin,.sdate,#subText,#subDate')) return;
-  const keep = {}; ['cText', 'ceText', 'dText', 'subText'].forEach(id => { const el = $(id); if (el) keep[id] = { v: el.value, f: document.activeElement === el, s: el.selectionStart }; });
+  const keep = {}; ['cText', 'ceText', 'dText', 'subText', 'subDate'].forEach(id => { const el = $(id); if (el) keep[id] = { v: el.value, f: document.activeElement === el, s: el.selectionStart }; });
   const scTop = $('dscroll') ? $('dscroll').scrollTop : 0;
   const cms = commentsOf(t.id), over = isOver(t);
   const opts = D.cats.map(x => `<option value="${x.id}" ${x.id === t.categoryId ? 'selected' : ''}>${esc(x.name)}</option>`).join('') + '<option value="__new">+ 카테고리 추가하기</option>';
@@ -1047,6 +1065,7 @@ function renderDetail(force) {
       <div class="sh2">하위 할 일${subsOf(t.id).length ? ` <small>${subsOf(t.id).filter(s => s.done).length}/${subsOf(t.id).length}</small>` : ''}</div>
       ${subsOf(t.id).map(s => `<div class="sitem ${s.done ? 'done' : ''}"><button type="button" class="sck" data-sck="${s.id}" aria-label="'${esc(s.text)}' ${s.done ? '완료 취소' : '완료로 표시'}">${s.done ? ckSvg : ''}</button><label class="sr" for="sin_${s.id}">하위 할 일 내용</label><input class="sin" id="sin_${s.id}" data-sin="${s.id}" value="${esc(s.text)}"><label class="sr" for="sdt_${s.id}">하위 할 일 날짜</label><input class="sdate field" type="date" id="sdt_${s.id}" data-sdt="${s.id}" value="${s.dueDate || ''}"><button type="button" class="sx" data-sdel="${s.id}" aria-label="'${esc(s.text)}' 지우기" title="지우기">×</button></div>`).join('')}
       <form class="sadd" id="subForm" autocomplete="off"><label class="sr" for="subText">하위 할 일 추가</label><input id="subText" placeholder="하위 할 일 추가 (예: 읽기)"><label class="sr" for="subDate">날짜</label><input type="date" class="field" id="subDate"><button class="btn" type="submit">추가</button></form>
+      ${t.dueDate ? `<p class="shint">날짜를 비워 두면 큰 일 마감일(${md(t.dueDate)})을 따라가요</p>` : ''}
     </div>
     <div class="cms">
       <div style="font-weight:700;font-size:14px">댓글 ${cms.length}</div>
@@ -1061,7 +1080,7 @@ function renderDetail(force) {
   const key = t.id + ':' + cms.length;
   if (lastDetailKey === key || !force) $('dscroll').scrollTop = scTop;
   lastDetailKey = key;
-  for (const id in keep) { const el = $(id); if (el && (keep[id].f || id === 'cText' || id === 'subText')) { if (id !== 'dText' || keep[id].f) el.value = keep[id].v; if (keep[id].f) { el.focus(); try { el.setSelectionRange(keep[id].s, keep[id].s); } catch (e) {} } } }
+  for (const id in keep) { const el = $(id); if (el && (keep[id].f || id === 'cText' || id === 'subText' || id === 'subDate')) { if (id !== 'dText' || keep[id].f) el.value = keep[id].v; if (keep[id].f) { el.focus(); try { el.setSelectionRange(keep[id].s, keep[id].s); } catch (e) {} } } }
   if (unread(t.id)) markSeen(t.id);
 }
 function render() { renderNav(); renderHead(); renderCal(); renderList(); renderDetail(); }
@@ -1212,6 +1231,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (ds.stog) { if (fold.has(ds.stog)) fold.delete(ds.stog); else fold.add(ds.stog); saveFold(); renderList(); return; }
+  if (ds.sall) { if (subAll.has(ds.sall)) subAll.delete(ds.sall); else subAll.add(ds.sall); renderList(); return; }
   if (ds.sck) { e.stopPropagation(); toggleSub(ds.sck); return; }
   if (ds.sdel) { deleteSub(ds.sdel); return; }
   if (ds.pip) { openFloatingMini(); return; }
@@ -1283,7 +1303,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => {
   e.preventDefault();
-  if (e.target.id === 'subForm') { const v = $('subText').value; if (!v.trim()) { $('subText').focus(); return; } addSub(cur, v, $('subDate').value); $('subText').value = ''; $('subDate').value = ''; renderDetail(true); setTimeout(() => $('subText')?.focus(), 0); return; }
+  if (e.target.id === 'subForm') { const v = $('subText').value; if (!v.trim()) { $('subText').focus(); return; } const dt = $('subDate').value, pid = cur; confirmLate(pid, dt, () => { addSub(pid, v, dt); if ($('subText')) { $('subText').value = ''; $('subDate').value = ''; } renderDetail(true); setTimeout(() => $('subText')?.focus(), 0); }, () => $('subDate')?.focus()); return; }
   if (e.target.id === 'cform') { sendComment($('cText').value); $('cText').value = ''; return; }
   if (e.target.id === 'catAdd') {
     const n = $('catNew').value.trim(); if (!n) return;
@@ -1310,7 +1330,7 @@ document.addEventListener('change', e => {
   if (id === 'addCat' && e.target.value === '__new') { const prev = oneCat() || D.cats[0].id; e.target.value = prev; newCategory(cid => { renderNav(); $('addCat').value = cid; }, () => { $('addCat').value = prev; }); return; }
   if (id === 'dCat' && e.target.value === '__new') { const t0 = D.todos.find(x => x.id === cur); e.target.value = t0 ? t0.categoryId : D.cats[0].id; newCategory(cid => { const t1 = D.todos.find(x => x.id === cur); if (t1) saveTodo(t1, { categoryId: cid }); renderDetail(true); }, () => renderDetail(true)); return; }
   if (e.target.dataset.sin) { const s = D.subs.find(x => x.id === e.target.dataset.sin), v = e.target.value.trim(); if (s && v && v !== s.text) { s.text = v; commit(b => b.update(subRef(s.id), { text: v })); renderList(); } else if (s && !v) e.target.value = s.text; return; }
-  if (e.target.dataset.sdt) { const s = D.subs.find(x => x.id === e.target.dataset.sdt); if (s) { s.dueDate = e.target.value; commit(b => b.update(subRef(s.id), { dueDate: s.dueDate })); render(); renderDetail(true); } return; }
+  if (e.target.dataset.sdt) { const s = D.subs.find(x => x.id === e.target.dataset.sdt); if (s) { const v = e.target.value, inp = e.target; confirmLate(s.todoId, v, () => { s.dueDate = v; commit(b => b.update(subRef(s.id), { dueDate: v })); render(); renderDetail(true); }, () => { inp.value = s.dueDate || ''; }); } return; }
   if (e.target.dataset.catc) { const id = e.target.dataset.catc; if (e.target.checked) catSel.add(id); else catSel.delete(id); if (oneCat()) $('addCat').value = oneCat(); render(); return; }
   if (e.target.classList.contains('bpick')) { D.bset = { ...(D.bset || {}), box: '내 색', boxCustom: e.target.value }; applyTheme(); saveBset(); renderList(); return; }
   if (e.target.classList.contains('tcpick')) { const t = D.todos.find(x => x.id === cur); if (t) saveTodo(t, { color: e.target.value }); renderDetail(true); return; }
