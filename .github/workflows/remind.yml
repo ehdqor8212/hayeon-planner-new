@@ -1,0 +1,27 @@
+name: 저녁 8시 할 일 알림
+
+on:
+  schedule:
+    - cron: '50 10 * * *'   # 한국 시간 저녁 7시 50분에 시작 (GitHub가 보통 몇 분~십여 분 늦게 돌려요)
+  workflow_dispatch:
+    inputs:
+      target:
+        description: '누구에게 보낼까요? (hayeon: 하연이만 / all: 테스트로 켠 기기까지)'
+        type: choice
+        options: [all, hayeon]
+        default: all
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --prefix remind --no-save --no-package-lock firebase-admin web-push
+      - run: node remind/send.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          TARGET: ${{ inputs.target || 'hayeon' }}
