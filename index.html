@@ -486,6 +486,7 @@ const tsMs = v => v && v.toMillis ? v.toMillis() : (typeof v === 'number' ? v : 
 const PLANNER_ID = 'hayeon';
 const FIREBASE_CONFIG = { apiKey: "AIzaSyC-1SK2Z50rqvF0P7neXNWpml8uUHsV8yI", authDomain: "hayeon-planner.firebaseapp.com", projectId: "hayeon-planner", storageBucket: "hayeon-planner.firebasestorage.app", messagingSenderId: "697588793217", appId: "1:697588793217:web:418b6b927e1861d64b3280" };
 const HASH_SALT = 'hayeon-planner:';
+const VAPID_PUBLIC = 'BOYidJTgUPbJNlE4V7Az77wqXM97FyEF-XYxkgexmydB4ks8w5Xj7MF4-38w7mqTO5Y_WCsqXM2AoEhfBlyhEu0';
 const LABEL_BY_HASH = {
   'ad765574873faecd25259188aa05a951f1191ffb5f7ff5bf74617e81a61bd259': '이모',
   '87251d903ddf5a322c4685d86ad96c466bb4f9cb54395c28748f4362c1241614': '하연',
@@ -608,7 +609,7 @@ const commentsOf = id => D.comments.filter(c => c.todoId === id);
 const subsOf = id => D.subs.filter(s => s.todoId === id).sort((a, b) => a.order - b.order);
 /* 하위 할 일 날짜까지 보고 '가장 가까운 마감' */
 const effDue = t => { let d = t.dueDate || ''; if (!t.completed) for (const s of D.subs) if (s.todoId === t.id && !s.done && s.dueDate && (!d || s.dueDate < d)) d = s.dueDate; return d; };
-const subDueTx = (s, t) => { if (!s.dueDate) { if (!t || !t.dueDate) return ''; const k = diff(today(), t.dueDate); return `<span class="sdue inh" title="날짜를 비워 두면 큰 일 마감일을 따라가요">${k < 0 && !s.done ? '⚠ ' : ''}${k === 0 ? '오늘' : k === 1 ? '내일' : k === -1 ? '어제' : mdS(t.dueDate)} · 큰 일 마감</span>`; } const k = diff(today(), s.dueDate); if (k < 0 && !s.done) return `<span class="sdue red">⚠ ${k === -1 ? '어제' : (-k) + '일 전'}</span>`; return `<span class="sdue">${k === 0 ? '오늘' : k === 1 ? '내일' : mdS(s.dueDate)}</span>`; };
+const subDueTx = (s, t) => { const dd = s.dueDate || (t && t.dueDate) || ''; if (!dd) return ''; const k = diff(today(), dd); if (k < 0 && !s.done) return `<span class="sdue red">⚠ ${k === -1 ? '어제' : (-k) + '일 전'}</span>`; return `<span class="sdue">${k === 0 ? '오늘' : k === 1 ? '내일' : mdS(dd)}</span>`; };
 let fold = new Set(); try { fold = new Set(JSON.parse(localStorage.getItem('hayeonB_fold') || '[]')); } catch (e) {}
 const saveFold = () => { try { localStorage.setItem('hayeonB_fold', JSON.stringify([...fold])); } catch (e) {} };
 const unread = id => { const seen = D.seen[id] || 0; return commentsOf(id).filter(c => c.email !== myEmail && (c.at || 0) > seen).length; };
@@ -923,7 +924,7 @@ function markMv() {
 }
 function renderList() {
   if (dragging) { pendingRender = true; return; }
-  if (view === 'settings' && !mini) { $('list').innerHTML = settingsHTML(); drawSync(); return; }
+  if (view === 'settings' && !mini) { $('list').innerHTML = settingsHTML(); drawSync(); drawPush(); return; }
   const L = visible();
   let html = '';
   if (view === 'range' && !mini) {
@@ -1005,6 +1006,34 @@ function calHTML() {
     <div class="hint" style="padding:8px 0 0;text-align:center">${view === 'range' && rS && !rE ? '끝 날짜를 한 번 더 누르면 그 사이 할 일을 다 보여줘요' : '날짜 하나를 누르고, 다른 날짜를 또 누르면 그 기간이 골라져요'}</div>`;
 }
 function renderCal() { const h = calHTML(); $('calSide').innerHTML = h; $('mcal').innerHTML = h; }
+const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:';
+const devId = () => { let v = ''; try { v = localStorage.getItem('hayeonB_dev') || ''; if (!v) { v = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); localStorage.setItem('hayeonB_dev', v); } } catch (e) { v = 'd0'; } return v; };
+const pushRef = () => F().doc(F().collection(db, 'planners', PLANNER_ID, 'push'), devId());
+async function drawPush() {
+  const box = $('pushBox'); if (!box) return;
+  if (!pushOk()) { box.innerHTML = `<p style="margin:0">이 화면에서는 알림을 켤 수 없어요. 아이폰은 사파리에서 공유 → '홈 화면에 추가'로 만든 앱 아이콘으로 열어야 켤 수 있어요.</p>`; return; }
+  let on = false; try { const r = await navigator.serviceWorker.ready; on = !!(await r.pushManager.getSubscription()) && Notification.permission === 'granted'; } catch (e) {}
+  if (!$('pushBox')) return;
+  $('pushBox').innerHTML = Notification.permission === 'denied' ? `<p style="margin:0">알림이 차단돼 있어요. 휴대폰 설정 → 알림에서 이 앱(또는 브라우저)의 알림을 허용한 뒤 다시 눌러 주세요.</p>`
+    : on ? `<span style="align-self:center;font-weight:700">켜져 있어요 ✅</span><button type="button" class="btn ghost" data-pushoff="1">알림 끄기</button>`
+    : `<button type="button" class="btn" data-pushon="1">🔔 알림 켜기</button>`;
+}
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...b].map(c => c.charCodeAt(0))); };
+async function pushOn() {
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { toast('알림을 허용해야 받을 수 있어요'); drawPush(); return; }
+    const r = await navigator.serviceWorker.ready;
+    const sub = (await r.pushManager.getSubscription()) || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID_PUBLIC) });
+    commit(b => b.set(pushRef(), { who: me === '하연' ? 'hayeon' : 'tester', sub: JSON.parse(JSON.stringify(sub)), at: Date.now() }));
+    toast(me === '하연' ? '알림을 켰어요. 저녁 8시쯤 만나요 🔔' : '테스트 알림을 받을 수 있게 켰어요');
+  } catch (e) { console.warn(e); toast('알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요'); }
+  drawPush();
+}
+async function pushOff() {
+  try { const r = await navigator.serviceWorker.ready, s = await r.pushManager.getSubscription(); if (s) await s.unsubscribe(); } catch (e) {}
+  commit(b => b.delete(pushRef())); toast('알림을 껐어요'); drawPush();
+}
 function settingsHTML() {
   const b = D.bset || {}, curTh = b.theme || LIVE_THEME[D.liveTheme] || '크림';
   const sw = Object.entries(THEMES).map(([k, v]) => `<div class="swi"><button type="button" data-th="${k}" class="${k === curTh ? 'on' : ''}" style="background:${v.bg};border:1px solid #DDD5CD" aria-label="${k}"></button><span class="swl">${k}</span></div>`).join('')
@@ -1021,6 +1050,7 @@ function settingsHTML() {
     <section><h2>박스 색</h2><p>메뉴 · 목록 · 상세가 올라가는 카드 색이에요. 어두운 색을 고르면 글자가 밝게 바뀌어요.</p><div class="sw" style="gap:6px">${boxSw}</div></section>
     <section><h2>카테고리</h2><p>이름을 고치거나 색을 바꿔요. 지금 쓰는 앱에도 똑같이 반영돼요.</p>${cats}
       <form class="crow" id="catAdd" style="border-top:1px solid var(--line)"><label class="sr" for="catNew">새 카테고리 이름</label><input class="nm" id="catNew" placeholder="새 카테고리" maxlength="10"><button class="btn" type="submit" style="height:36px">추가</button></form></section>
+    <section><h2>🔔 저녁 8시 알림</h2><p>${me === '하연' ? '매일 저녁 8시쯤 오늘 남은 할 일 개수를 알려줘요. 이 기기에서 한 번만 켜 두면 돼요.' : '매일 알림은 하연이 폰에만 가요. 이 기기는 테스트 알림을 받을 때만 켜 둬요.'}</p><div id="pushBox" class="setbtns"></div></section>
     <section><h2>내 프로필 사진</h2><p>오른쪽 위 동그라미에 보이는 사진이에요.</p>${profs}</section>
     <section><h2>백업</h2><p>할 일과 댓글을 파일로 저장해 둬요. 불러오면 지금 없는 할 일만 더해지고, 있는 건 그대로 둬요.</p>
       <div class="setbtns"><button type="button" class="btn ghost" data-backup="1">💾 백업 저장</button><button type="button" class="btn ghost" data-restore="1">📂 불러오기</button></div></section>
@@ -1231,6 +1261,8 @@ document.addEventListener('click', e => {
     return;
   }
   if (ds.stog) { if (fold.has(ds.stog)) fold.delete(ds.stog); else fold.add(ds.stog); saveFold(); renderList(); return; }
+  if (ds.pushon) { pushOn(); return; }
+  if (ds.pushoff) { pushOff(); return; }
   if (ds.sall) { if (subAll.has(ds.sall)) subAll.delete(ds.sall); else subAll.add(ds.sall); renderList(); return; }
   if (ds.sck) { e.stopPropagation(); toggleSub(ds.sck); return; }
   if (ds.sdel) { deleteSub(ds.sdel); return; }
